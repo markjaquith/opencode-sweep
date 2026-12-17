@@ -26,6 +26,18 @@ header a { gap: 9px }
 main { display: grid; grid-template-columns: 46fr 54fr; gap: 4%; align-items: center; padding: clamp(44px, 6vw, 96px) 0 clamp(78px, 8vw, 120px) }
 .tag { font: 750 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px }
 .tag:before { content: ''; background: var(--yellow); border: 2px solid; width: 10px; height: 10px; box-shadow: 2px 2px }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .tag em {
+    background: linear-gradient(110deg, var(--purple) 35%, #a36aff 46%, #ddc3ff 50%, #a36aff 54%, var(--purple) 65%) 100% 0 / 300% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: magical-shimmer 10s ease-in-out infinite;
+  }
+  @keyframes magical-shimmer {
+    0%, 6% { background-position: 100% 0 }
+    20%, 100% { background-position: 0 0 }
+  }
+}
 main > section { container-type: inline-size; position: relative; z-index: 1 }
 h1 { margin: 25px 0 32px; font-size: min(12.2cqw, 74px); letter-spacing: -.078em; line-height: 1.02; white-space: nowrap }
 em { color: var(--purple); font-style: normal }
@@ -262,7 +274,6 @@ footer span { margin-right: auto }
   #copy { min-width: 44px; min-height: 44px }
 }
 @media (max-width: 900px) {
-  .tag { display: none }
   body { max-width: 610px }
   main, aside { grid-template-columns: 100%; gap: 42px }
   main { padding: 20px 0 42px }
