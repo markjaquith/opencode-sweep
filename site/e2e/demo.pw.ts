@@ -191,6 +191,10 @@ test('full playback, handoff, scare, dodge, three spaced hits, graffiti, install
   await expect(page.locator('#bristol .face')).toBeVisible()
   await hit('#bristol')
   await expect(page.locator('#bristol')).toHaveClass(/dodging/)
+  await page.waitForFunction(() => {
+    const button = document.querySelector('#bristol')!
+    return button.querySelector('.face')!.getBoundingClientRect().left > button.getBoundingClientRect().left + 10
+  }, null, { timeout: 1000 })
   await expect(page.locator('#bristol .smirk')).toBeVisible()
   await expect(page.locator('#bristol .ouch')).toBeHidden()
   if (!hasTouch) await expect(page.locator('#bristol')).toHaveClass(/gloved/)
@@ -243,7 +247,10 @@ test('reduced motion, reverse order, both pranks from install', async ({ page, h
   await expect(page.locator('#alarm')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('#alarm')).toBeHidden()
-  for (let i = 0; i < 4; i++) await page.click('#bristol')
+  await page.click('#bristol')
+  await expect(page.locator('#bristol')).toHaveClass(/dodge-right/)
+  expect(await page.locator('#bristol .face').evaluate(face => new DOMMatrix(getComputedStyle(face).transform).e)).toBe(0)
+  for (let i = 0; i < 3; i++) await page.click('#bristol')
   await expect(page.locator('#editor .bubble')).toBeVisible()
   await expect(page.locator('.install + .companion #thought')).toHaveText('Go install it!', { timeout: 8000 })
 })

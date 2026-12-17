@@ -134,6 +134,7 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
   .finished #bristol .face { pointer-events: none }
   .finished #bristol::before { content: ''; position: absolute; inset: -15% }
   .finished #bristol.dodging::before { inset: -15% -15% -39% -73% }
+  .finished #bristol.dodge-right::before { inset: -15% -73% -39% -15% }
   /* Paint the glove in the page so the browser can't swap it out on mouse-down. */
   .finished #bristol.gloved { cursor: none; z-index: 2 }
   .finished #bristol.gloved::after {
@@ -228,8 +229,9 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 .finished .looking .watching { display: block }
 #bristol:is(.dodging, .hit) .face > :not(#headphones, defs, .smirk, .ouch) { display: none }
 #bristol.dodging .face > .smirk, #bristol.hit .face > .ouch { display: block }
-.finished .face { transition: translate .24s ease-out }
-.finished .dodging .face { translate: -58% 24%; transform: rotate(-15deg); transition: translate .11s cubic-bezier(.2,.9,.3,1.25) }
+.finished .face { transition: transform .24s ease-out }
+.finished .dodging .face { transform: translate(-58%, 24%) rotate(-15deg); transition: transform .11s cubic-bezier(.2,.9,.3,1.25) }
+.finished .dodge-right .face { transform: translate(58%, 24%) rotate(15deg) }
 #thought { transition: opacity .16s ease-out }
 .speech-emphasis { display: inline-block }
 @media (prefers-reduced-motion: no-preference) {
@@ -305,8 +307,6 @@ footer span { margin-right: auto }
   .companion { gap: 20px; font-size: 14px }
   .install + .companion { position: static; margin-top: 30px }
   #bristol { width: min(20%, 86px) }
-  .finished .dodging .face { translate: 58% 24%; transform: rotate(15deg) }
-  .finished #bristol.dodging::before { inset: -15% -73% -39% -15% }
   #editor .bubble { width: min(340px, 90vw - 100px); padding: 10px 12px; font-size: 15px }
   #thought { padding: 10px 12px }
   .screen { padding: 0 9px 10px }
@@ -373,7 +373,7 @@ footer span { margin-right: auto }
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .finished #bristol.dodging .face { translate: none; transform: rotate(-6deg); transition: none }
+  .finished #bristol.dodging .face { transform: rotate(-6deg); transition: none }
   [data-face="dizzy"] .dizzy, .cursor { animation: none }
   .finished .face, #thought { transition: none }
 }

@@ -25,6 +25,7 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
     caption.dataset.activity = next
     home.classList.toggle('looking', next === 'looking')
     home.classList.toggle('dodging', next === 'dodging')
+    if (next !== 'dodging') home.classList.remove('dodge-right')
     const away = !['idle', 'looking', 'dodging'].includes(next)
     if (away) home.classList.remove('gloved')
     caption.classList.toggle('away', away)
@@ -144,6 +145,10 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
   })
 
   function dodge() {
+    const box = home.getBoundingClientRect()
+    const edge = Math.max(0, home.closest('figure, section')!.getBoundingClientRect().left)
+    // Leave room for the 58% sidestep, tilt and spring overshoot.
+    home.classList.toggle('dodge-right', box.left - edge < box.width * .8)
     speech.leave()
     act('dodging')
     hasDodged = true
