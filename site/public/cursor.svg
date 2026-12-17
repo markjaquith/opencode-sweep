@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <path id="arrow" fill="#201d27" d="M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H8v1h1v2h1v1H9v1H7v-1H6v-2H5v-2H4v1H3v1H2v1H1z"/>
+  <use href="#arrow" x="1" y="1"/>
+  <path fill="#a47aff" d="M2 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2h1v1H7v-2H6v-2H5V9H4v1H3v1H2z"/>
+  <path fill="#e9dcff" d="M2 2h1v6H2zM3 3h1v1H3z"/>
+</svg>

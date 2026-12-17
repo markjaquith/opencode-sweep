@@ -1,4 +1,6 @@
 :root {
+  --arrow: url('/cursor.svg') 2 2, default;
+  cursor: var(--arrow);
   --ink: #201d27;
   --purple: #7042d8;
   --yellow: #ffdc58;
@@ -9,7 +11,9 @@
 }
 * { box-sizing: border-box }
 body { width: min(90%, 1220px); margin: auto }
-button, a { color: inherit; font: inherit; cursor: pointer }
+button, a { color: inherit; font: inherit }
+button, a, select, .try-it svg { cursor: url('/pointer.svg') 12 2, pointer }
+input, textarea, .try-it, #decoy { cursor: url('/ibeam.svg') 9 14, text }
 button { border: 0; background: none; padding: 0 }
 a { text-decoration: none; font-weight: 700 }
 a:hover { color: var(--purple) }
@@ -93,9 +97,13 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .companion { display: flex; align-items: center; gap: 24px; width: 100% }
 .install + .companion { position: absolute; top: calc(100% + 40px); left: 0 }
 .install + .companion .bubble { max-width: 310px }
-#mascot { flex: none; width: 90px; cursor: default; user-select: none }
+#mascot { flex: none; width: 90px; cursor: var(--arrow); user-select: none }
 @media (min-width: 901px) {
-  .finished #mascot { cursor: url('/boxing-glove.svg') 12 16, pointer }
+  .finished #mascot { position: relative; cursor: url('/boxing-glove.svg') 12 16, pointer }
+  /* Keep the cursor on the button as the face changes and dodges underneath it. */
+  .finished #mascot .face { pointer-events: none }
+  .finished #mascot::before { content: ''; position: absolute; inset: -15% }
+  .finished #mascot.dodging::before { inset: -15% -15% -39% -73% }
 }
 .face { display: block; width: 100%; transform: rotate(-6deg) }
 .dizzy { animation: wobble .55s steps(3) infinite alternate }
@@ -109,10 +117,10 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .folded .face { transform: rotate(5deg) }
 #command-line { width: 100%; padding: 0; border: none; background: transparent; color: inherit; caret-color: #f5c2e7; font: inherit }
 #command-line:not([hidden]) { display: block }
-.try-it { display: none; position: absolute; top: 12px; left: 14px; color: var(--yellow); cursor: text }
+.try-it { display: none; position: absolute; top: 12px; left: 14px; color: var(--yellow) }
 .finished:not(.tried) .try-it { display: block }
 #command-line:focus + .try-it .cursor { visibility: hidden }
-.try-it svg { position: absolute; width: 210px; left: 1em; bottom: .65em; cursor: pointer }
+.try-it svg { position: absolute; width: 210px; left: 1em; bottom: .65em }
 @media (prefers-reduced-motion: no-preference) {
   .try-it svg { animation: point-to-prompt 1.5s ease-in-out infinite }
   @keyframes point-to-prompt {

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30" shape-rendering="crispEdges">
+  <path id="beam" fill="#201d27" d="M2 1h6v2h2V1h6v4h-4v2h-1v14h1v2h4v4h-6v-2H8v2H2v-4h4v-2h1V7H6V5H2z"/>
+  <use href="#beam" x="1" y="1"/>
+  <path fill="#b599ff" d="M3 2h4v2h4V2h4v2h-4v2h-1v16h1v2h4v2h-4v-2H7v2H3v-2h4v-2h1V6H7V4H3z"/>
+  <path fill="#eee5ff" d="M8 6h1v16H8z"/>
+</svg>
