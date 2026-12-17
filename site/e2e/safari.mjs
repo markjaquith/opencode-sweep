@@ -49,7 +49,7 @@ async function exercise() {
     click('#card')
     await until('.install + .companion')
     await Promise.all(get('.companion').getAnimations().map(animation => animation.finished))
-    for (let i = 0; i < 4; i++) click('#mascot')
+    for (let i = 0; i < 4; i++) click('#bristol')
     await until('#editor.writing')
     await until('#editor.talking')
     await until('figure[data-scene="reminder"]')

@@ -1,11 +1,11 @@
 import { punch } from './sound'
 import type { setupSpeech } from './speech'
 
-export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpeech>, reactions: {
+export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSpeech>, reactions: {
   onInstallReturn: () => void
   onRepeatPokes: () => void
 }) {
-  const home = document.querySelector<HTMLButtonElement>('#mascot')!
+  const home = document.querySelector<HTMLButtonElement>('#bristol')!
   const caption = home.closest<HTMLElement>('.companion')!
   const initialHome = caption.parentElement!
   const install = document.querySelector<HTMLElement>('.install')!

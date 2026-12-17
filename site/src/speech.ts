@@ -118,7 +118,7 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
     waiting = []
   }
 
-  // Lay out complete lines first so neither the bubble nor the mascot shifts.
+  // Lay out complete lines first so neither the bubble nor Bristol shifts.
   function deliver(instant: boolean, lines: [HTMLElement, string][]) {
     stop()
     for (const [element, text] of lines) {

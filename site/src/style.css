@@ -24,7 +24,7 @@ header { justify-content: space-between; padding: 28px 0 }
 .brand span { display: flex; align-items: center; gap: 8px; font-size: 18px; letter-spacing: -.03em; font-weight: 500; opacity: .72; translate: 0 2px }
 header a { gap: 9px }
 main { display: grid; grid-template-columns: 46fr 54fr; gap: 4%; align-items: center; padding: clamp(44px, 6vw, 96px) 0 clamp(78px, 8vw, 120px) }
-.tag { font: 750 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px }
+.tag { font: 750 13px var(--mono); letter-spacing: .08em; word-spacing: -.25em; text-transform: uppercase; display: flex; align-items: center; gap: 10px }
 .tag:before { content: ''; background: var(--yellow); border: 2px solid; width: 10px; height: 10px; box-shadow: 2px 2px }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .tag em {
@@ -119,16 +119,16 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .companion { display: flex; align-items: center; gap: 24px; width: 100% }
 .install + .companion { position: absolute; top: calc(100% + 40px); left: 0 }
 .install + .companion .bubble { max-width: 310px }
-#mascot { flex: none; width: 90px; cursor: var(--arrow); user-select: none }
+#bristol { flex: none; width: 90px; cursor: var(--arrow); user-select: none }
 @media (any-pointer: fine) {
-  .finished #mascot { position: relative; cursor: pointer }
+  .finished #bristol { position: relative; cursor: pointer }
   /* Keep the cursor on the button as the face changes and dodges underneath it. */
-  .finished #mascot .face { pointer-events: none }
-  .finished #mascot::before { content: ''; position: absolute; inset: -15% }
-  .finished #mascot.dodging::before { inset: -15% -15% -39% -73% }
+  .finished #bristol .face { pointer-events: none }
+  .finished #bristol::before { content: ''; position: absolute; inset: -15% }
+  .finished #bristol.dodging::before { inset: -15% -15% -39% -73% }
   /* Paint the glove in the page so the browser can't swap it out on mouse-down. */
-  .finished #mascot.gloved { cursor: none; z-index: 2 }
-  .finished #mascot.gloved::after {
+  .finished #bristol.gloved { cursor: none; z-index: 2 }
+  .finished #bristol.gloved::after {
     content: ''; position: absolute; pointer-events: none;
     left: -12px; top: -16px; width: 56px; height: 56px;
     background: url('/boxing-glove.svg') center / contain no-repeat;
@@ -137,7 +137,7 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 }
 .face { display: block; width: 100%; transform: rotate(-6deg) }
 .blink, .glance { opacity: 0; pointer-events: none }
-#mascot:is(.looking, .dodging) .glance, .deadpan .glance { display: none }
+#bristol:is(.looking, .dodging) .glance, .deadpan .glance { display: none }
 .dizzy { animation: wobble .55s steps(3) infinite alternate }
 @keyframes wobble { to { transform: translateY(1.5px) } }
 .paused .dizzy, .paused .cursor { animation-play-state: paused }
@@ -208,7 +208,7 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
   content: ''; position: absolute; left: -16px; top: 50%; translate: 0 -50%;
   width: 19px; height: 24px; background: url('/bubble-tail.svg') no-repeat;
 }
-.finished #mascot:is(.looking, .dodging) .happy { display: none }
+.finished #bristol:is(.looking, .dodging) .happy { display: none }
 .finished .looking .watching, .finished .dodging #neutral { display: block }
 .finished .face { transition: translate .24s ease-out }
 .finished .dodging .face { translate: -58% 24%; transform: rotate(-15deg) }
@@ -224,13 +224,13 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 .reading .face { transform: rotate(-6deg) }
 .reading .companion:not(.deadpan) #thought { opacity: 0 }
 .finished .dodging + #thought { opacity: 0; transition-duration: .09s }
-.deadpan #mascot :is(.happy, .watching, .dizzy, .surprised) { display: none }
+.deadpan #bristol :is(.happy, .watching, .dizzy, .surprised) { display: none }
 .deadpan .face #neutral { display: block }
-.away #mascot, .away #thought { visibility: hidden }
+.away #bristol, .away #thought { visibility: hidden }
 @media (prefers-reduced-motion: no-preference) {
-  #start-demo > svg, .finished #mascot:not(.dodging) .face { animation: breathe 3.8s ease-in-out infinite alternate }
-  .preview .blink, .finished .companion:not(.deadpan) #mascot:not(.looking, .dodging) .blink,
-  .install + .companion:not(.deadpan) #mascot:not(.looking, .dodging) .blink { animation: blink-eyes 20s steps(1) infinite }
+  #start-demo > svg, .finished #bristol:not(.dodging) .face { animation: breathe 3.8s ease-in-out infinite alternate }
+  .preview .blink, .finished .companion:not(.deadpan) #bristol:not(.looking, .dodging) .blink,
+  .install + .companion:not(.deadpan) #bristol:not(.looking, .dodging) .blink { animation: blink-eyes 20s steps(1) infinite }
   @keyframes blink-eyes {
     0%, 19.6%, 46.6%, 48%, 67.6%, 94.6% { opacity: 0 }
     19%, 46%, 47.4%, 67%, 94% { opacity: 1 }
@@ -266,7 +266,7 @@ footer span { margin-right: auto }
   .shortcuts button { flex: 1; min-height: 44px; background: #36334c; color: #dac1ff; border: 1px solid #73628f; border-radius: 7px; font: 650 14px var(--mono) }
   .shortcuts button:active { color: var(--ink); background: var(--yellow) }
   #command-line { font-size: 16px; line-height: 24px }
-  #mascot { -webkit-tap-highlight-color: transparent }
+  #bristol { -webkit-tap-highlight-color: transparent }
   #dismiss { min-height: 44px }
   #alarm { padding: 12px; max-height: 96dvh; overflow: auto }
   #agent { padding: 18px }
@@ -286,9 +286,9 @@ footer span { margin-right: auto }
   figcaption:not(:has(.companion)) { display: none }
   .companion { gap: 20px; font-size: 14px }
   .install + .companion { position: static; margin-top: 30px }
-  #mascot { width: min(20%, 86px) }
+  #bristol { width: min(20%, 86px) }
   .finished .dodging .face { translate: 58% 24%; transform: rotate(15deg) }
-  .finished #mascot.dodging::before { inset: -15% -73% -39% -15% }
+  .finished #bristol.dodging::before { inset: -15% -73% -39% -15% }
   #editor .bubble { width: min(340px, 90vw - 100px); padding: 10px 12px; font-size: 15px }
   #thought { padding: 10px 12px }
   .screen { padding: 0 9px 10px }
@@ -334,7 +334,7 @@ footer span { margin-right: auto }
   #followup div { padding-block: 6px; margin: 6px 0 }
   #card { margin-bottom: 6px; padding-block: 6px }
   figcaption { min-height: 58px; margin-top: 20px }
-  #mascot { width: 60px }
+  #bristol { width: 60px }
   .prompt { padding-block: 6px }
   .try-it { top: 6px }
   .finished .screen { display: grid; grid-template-columns: 1fr auto; column-gap: 8px }

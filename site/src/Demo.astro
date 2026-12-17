@@ -1,7 +1,7 @@
 ---
 import { stressesFor } from './pronunciation'
 import { lines } from './dialogue'
-import Face from './Face.astro'
+import Bristol from './Bristol.astro'
 
 const stresses = stressesFor(Object.values(lines).join(' '))
 
@@ -179,8 +179,8 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   </div>
   <figcaption>
     <div class="companion" data-face="happy">
-    <button id="mascot" aria-label="Poke the Sweep mascot">
-    <Face />
+    <button id="bristol" aria-label="Poke the Sweep mascot">
+    <Bristol />
     </button>
     <div id="thought" class="bubble"></div>
     </div>
@@ -243,7 +243,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
 </>)}
 
 <script>
-  import { setupMascot } from './mascot'
+  import { setupBristol } from './bristol'
   import { lines } from './dialogue'
   import { setupSpeech } from './speech'
   import { enableSound, setupSound } from './sound'
@@ -283,7 +283,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     asideTimer = window.setTimeout(() => say(currentLine), duration)
   }
   const play = get('#play')
-  const mascot = setupMascot(reduced, speech, {
+  const bristol = setupBristol(reduced, speech, {
     onInstallReturn: () => {
       story.returnFromPrank()
       showScene()
@@ -345,7 +345,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     demo.classList.toggle('at-card', cue.position === 'card')
     demo.classList.toggle('reading', !cue.line)
     companion.dataset.face = cue.face
-    if (cue.position === 'install') mascot.moveToInstall(instant)
+    if (cue.position === 'install') bristol.moveToInstall(instant)
     if (cue.line !== currentLine || companion.classList.contains('deadpan')) say(cue.line, instant)
   }
 
@@ -398,14 +398,14 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     if (navigator.userActivation?.isActive) enableSound()
     cancelAnimationFrame(frame)
     if (chapter) {
-      mascot.reset(false)
+      bristol.reset(false)
       speech.reset()
       currentLine = ''
       clearTimeout(asideTimer)
       companion.classList.remove('deadpan')
       prompts = [...previousPrompts]
       promptIndex = prompts.length
-      mascot.returnToDemo()
+      bristol.returnToDemo()
       typing.reset()
       story = createStory(typing.sent)
       time = story.times[chapter]
@@ -489,7 +489,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     requestKey(text)
   }
   function requestKey(text: string) {
-    mascot.reset()
+    bristol.reset()
     speech.leave()
     get('#question').textContent = text
     agent.showModal()
@@ -562,11 +562,11 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     demo.classList.replace('preview', 'entering')
     demo.dataset.scene = 'entrance'
     get('#start-demo').hidden = true
-    const mascotButton = get('#mascot')
-    const to = mascotButton.getBoundingClientRect()
+    const bristolButton = get('#bristol')
+    const to = bristolButton.getBoundingClientRect()
     const dx = from.left + from.width / 2 - (to.left + to.width / 2)
     const dy = from.top + from.height / 2 - (to.top + to.height / 2)
-    entrance = mascotButton.animate([
+    entrance = bristolButton.animate([
       { transform: `translate(${dx}px, ${dy}px) rotate(${tilt + 6}deg) scale(${width / to.width})`, opacity },
       { transform: 'none', opacity: 1 },
     ], { duration: 580, easing: 'cubic-bezier(.35, 0, .2, 1)' })
@@ -617,7 +617,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     }
     function prank(from: 'start' | 'writing' | 'talking', install = false) {
       interactive(install)
-      void mascot.prank(from)
+      void bristol.prank(from)
     }
     group('Playback', {
       'Play overlay': () => {
@@ -649,12 +649,12 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
       'Typo': () => { interactive(); deadpan(lines.correction, 1800) },
     })
     group('Easter eggs', {
-      'Dodge': () => { interactive(); get('#mascot').focus({ preventScroll: true }); mascot.dodge() },
+      'Dodge': () => { interactive(); get('#bristol').focus({ preventScroll: true }); bristol.dodge() },
       'Bullies · full': () => prank('start'),
       'Bullies · writing': () => prank('writing'),
       'Bullies · punchline': () => prank('talking'),
       'Bullies · from install': () => prank('start', true),
-      'This is fine': () => { interactive(); mascot.showGraffiti(); deadpan(lines.fine, 2600) },
+      'This is fine': () => { interactive(); bristol.showGraffiti(); deadpan(lines.fine, 2600) },
       'API prompt': () => { interactive(); requestKey('Hello!') },
       'API scare': () => { interactive(); requestKey('Hello!'); scare() },
       'API scare · from install': () => { interactive(true); requestKey('Hello!'); scare() },
