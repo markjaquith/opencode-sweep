@@ -1,0 +1,90 @@
+---
+import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/jetbrains-mono'
+import '../style.css'
+import Demo from '../Demo.astro'
+
+const repo = 'https://github.com/markjaquith/opencode-sweep'
+const title = 'Sweep for OpenCode — Clear your view. Keep your context.'
+const description = 'Type /sweep to fold a long OpenCode conversation into one clickable card. Keep working without compacting or losing context.'
+const image = new URL('/social.png', Astro.site)
+const alt = 'Sweep for OpenCode: Clear your view. Keep your context. A smiling pixel face beside a folded conversation.'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={alt} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/broom.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img width="44" height="44" src="/broom.svg" alt="" />Sweep</div>
+      <a href={repo}>
+        <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>
+        </svg>
+        GitHub ↗
+      </a>
+    </header>
+    <main>
+      <section>
+        <div class="tag">OpenCode plugin</div>
+        <h1>Clear your view.<br/>Keep your<br/><em>context.</em></h1>
+        <p>Type <code>/sweep</code> to fold a long OpenCode conversation into one clickable card. Nothing gets deleted or compacted.</p>
+        <div class="install">
+          <code id="command">opencode plugin add opencode-sweep</code>
+          <button id="copy" aria-label="Copy install command" title="Copy install command">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>
+            </svg>
+          </button>
+          <output></output>
+        </div>
+      </section>
+      <Demo />
+    </main>
+    <aside aria-label="Command reference">
+      <div><code>/sweep</code><p>Fold the conversation. New messages appear below the card.</p></div>
+      <div><code>/sweep</code> again<p>Fold new messages into the same card. If everything’s folded, it opens.</p></div>
+      <div><code>/unsweep</code><p>Bring it all back, even after new messages. Clicking the card works too.</p></div>
+    </aside>
+    <footer>
+      <span>Made by <a href="https://markjaquith.com">Mark Jaquith</a></span>
+      <a href="https://www.npmjs.com/package/opencode-sweep">npm ↗</a>
+      <a href={`${repo}/blob/main/LICENSE`}>MIT license ↗</a>
+    </footer>
+    <script>
+      const command = document.querySelector('#command')!
+      const feedback = document.querySelector('output')!
+      let timer: number
+      document.querySelector('#copy')!.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(command.textContent!)
+          feedback.textContent = 'Copied!'
+        } catch {
+          window.getSelection()?.selectAllChildren(command)
+          feedback.textContent = 'Selected — copy with ⌘C or Ctrl+C'
+        }
+        clearTimeout(timer)
+        timer = window.setTimeout(() => feedback.textContent = '', 2500)
+      })
+    </script>
+  </body>
+</html>

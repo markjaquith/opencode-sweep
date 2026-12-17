@@ -1,0 +1,14 @@
+{
+  "name": "sweep-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.2.0",
+    "@fontsource-variable/jetbrains-mono": "^5.2.0",
+    "astro": "^7.5.2"
+  }
+}

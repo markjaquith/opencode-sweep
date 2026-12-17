@@ -1,0 +1,94 @@
+:root {
+  --ink: #201d27;
+  --purple: #7042d8;
+  --yellow: #ffdc58;
+  --mono: 'JetBrains Mono Variable', monospace;
+  font-family: 'Space Grotesk Variable', sans-serif;
+  color: var(--ink);
+  background: #fffaf0;
+}
+* { box-sizing: border-box }
+body { width: min(90%, 1220px); margin: auto }
+button, a { color: inherit; font: inherit; cursor: pointer }
+button { border: 0; background: none; padding: 0 }
+a { text-decoration: none; font-weight: 700 }
+a:hover { color: var(--purple) }
+header, footer, .brand, header a, .install, .bar, figcaption { display: flex; align-items: center }
+header { justify-content: space-between; padding: 28px 0 }
+.brand { font-size: 33px; letter-spacing: -.065em; font-weight: 700; gap: 9px }
+header a { gap: 9px }
+main { display: grid; grid-template-columns: 46fr 54fr; gap: 4%; align-items: center; padding: clamp(44px, 6vw, 96px) 0 clamp(78px, 8vw, 120px) }
+.tag { font: 750 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px }
+.tag:before { content: ''; background: var(--yellow); border: 2px solid; width: 10px; height: 10px; box-shadow: 2px 2px }
+h1 { margin: 25px 0 32px; font-size: clamp(46px, 5.85vw, 79px); letter-spacing: -.078em; line-height: 1.02 }
+em { color: var(--purple); position: relative; font-style: normal }
+em:after { content: ''; position: absolute; bottom: .015em; left: 0; width: 98%; height: .085em; background: var(--yellow); transform: rotate(-2deg); border-radius: 70% 15% 50% 10%; z-index: -1 }
+p { line-height: 1.55 }
+section p { font-size: clamp(18px, 1.55vw, 21px); max-width: 435px; margin: 0 0 32px; letter-spacing: -.02em }
+code { font: 650 .9em var(--mono) }
+p code { color: var(--purple) }
+.install { width: fit-content; position: relative; background: white; border: 2px solid; border-radius: 10px; box-shadow: 4px 4px; font-size: clamp(13px, 1.24vw, 17px) }
+.install code { padding: 0 1em; white-space: nowrap; user-select: all }
+.install code:before { content: '$ '; color: var(--purple) }
+#copy { border-left: 2px solid; border-radius: 0 8px 8px 0; background: var(--yellow); width: 3.4em; height: 3.4em; display: grid; place-items: center }
+#copy:hover { background: #ffe992 }
+output { position: absolute; right: 0; top: calc(100% + 12px); font-weight: 700 }
+figure { margin: 0; position: relative; min-width: 0 }
+figure:before { content: ''; position: absolute; inset: -6% -5% 10% -5%; z-index: -1; background: radial-gradient(#b6a4da 1.3px, transparent 1.5px) 0 0/12px 12px; mask-image: linear-gradient(135deg,transparent 30%,black 50%) }
+.terminal { background: #1e1e2e; color: #cdd6f4; border-radius: 15px; border: 3px solid var(--ink); overflow: hidden; box-shadow: 8px 9px #b69aff, 8px 9px 0 3px var(--ink); font: 450 clamp(12px, 1.07vw, 14px)/1.55 var(--mono) }
+.bar { height: 43px; background: #30303f; padding: 0 12px 0 18px; position: relative }
+.bar strong { position: absolute; left: 50%; transform: translateX(-50%); font-size: 14px; letter-spacing: -.04em }
+.dots { width: 11px; height: 11px; background: #ff897e; border-radius: 50%; box-shadow: 18px 0 #ffda69, 36px 0 #9ee1a4; margin-right: auto }
+.bar button { width: 34px; height: 34px; font-size: 18px }
+.bar button:hover { color: white; background: #ffffff15; border-radius: 5px }
+#replay { font: 23px sans-serif }
+.screen { padding: 0 16px 16px }
+.history { height: clamp(282px, 24vw, 340px); overflow: auto; scrollbar-width: thin; scrollbar-color: #56566b transparent; padding: 0 6px 12px 0; margin: 14px 0 }
+article div, #followup div, .prompt, #card { border-left: 3px solid #cba6f7; padding: 12px 14px; background: #2b2b3c; margin: 16px 0 }
+small { display: block; font-size: inherit; color: #a6adc8; margin: 13px 0 }
+i, u { font-style: normal; text-decoration: none; color: #a6e3a1 }
+u { color: #f38ba8 }
+.terminal b { color: #f5c2e7; font-weight: 500 }
+.prompt { margin: 0; border-color: #f5c2e7; line-height: 2 }
+.prompt span:last-child { color: #959ab5 }
+.cursor { display: inline-block; height: 1.25em; width: .62em; background: #f5c2e7; vertical-align: middle; animation: blink 1s steps(2) infinite }
+@keyframes blink { 50% { opacity: .3 } }
+#card { width: 100%; text-align: left; border-color: #89b4fa; margin-top: 0 }
+#card:hover { background: #37374b }
+#card small { margin: 4px 0 0 3ch }
+#card span { float: right; color: #abb1ca }
+figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
+.face { width: 90px; flex-shrink: 0; transform: rotate(-6deg) }
+.dizzy { animation: wobble .55s steps(3) infinite alternate }
+@keyframes wobble { to { transform: translateY(1.5px) } }
+.paused * { animation-play-state: paused }
+.happy, .folded .dizzy { display: none }
+.folded .happy { display: block }
+.folded .face { transform: rotate(5deg) }
+#thought { width: min(370px, 76%); position: relative; background: white; border: 2px solid; border-radius: 16px; padding: 12px 17px; font-weight: 600; line-height: 1.35; box-shadow: 3px 3px }
+#thought:before { content: ''; width: 13px; height: 13px; position: absolute; left: -9px; top: 45%; background: white; border: solid; border-width: 0 0 2px 2px; transform: rotate(45deg) }
+aside { display: grid; grid-template-columns: repeat(3,1fr); gap: 6%; border-top: 2px solid; padding: 44px 0; font-size: 19px; font-weight: 700 }
+aside code { background: #e8defe; padding: 3px 6px; border-radius: 4px }
+aside p { font-size: 17px; font-weight: 450; margin-bottom: 0 }
+footer { padding: 24px 0 36px; gap: 22px; border-top: 1px solid #201d2733; font-size: 14px; flex-wrap: wrap }
+footer span { margin-right: auto }
+@media (max-width: 900px) {
+  body { max-width: 610px }
+  main, aside { grid-template-columns: 100%; gap: 42px }
+  main { padding: 30px 0 52px }
+  h1 { font-size: clamp(38px, 11.2vw, 74px) }
+  header { padding: 18px 0 }
+  .install { font-size: clamp(11px, 3.55vw, 17px) }
+  figure { width: calc(100% - 10px) }
+  figcaption { margin-left: 0; gap: 16px; font-size: 14px }
+  .face { width: 20% }
+  #thought { padding: 10px 12px }
+  .screen { padding: 0 9px 10px }
+  aside { gap: 28px }
+  footer { gap: 12px }
+}
+@media (max-width: 450px) {
+  #card span { display: none }
+  .install code { padding: 0 .65em }
+  .install code:before { content: none }
+}
