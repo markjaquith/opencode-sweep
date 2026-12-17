@@ -1,0 +1,33 @@
+{
+  "name": "opencode-sweep",
+  "version": "0.1.0",
+  "description": "Collapse OpenCode conversation history into one expandable card without losing context.",
+  "author": "Mark Jaquith",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markjaquith/opencode-sweep.git"
+  },
+  "license": "MIT",
+  "keywords": ["opencode", "opencode-plugin", "tui"],
+  "type": "module",
+  "exports": { "./tui": "./src/tui.ts" },
+  "files": ["src"],
+  "engines": { "opencode": ">=2.5.1 <3" },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun test",
+    "prepublishOnly": "bun run check && bun test"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.5.1"
+  },
+  "peerDependencies": {
+    "@opentui/core": "^0.9.13"
+  },
+  "devDependencies": {
+    "@opencode/client": "2.5.1",
+    "@opentui/core": "0.9.13",
+    "@types/bun": "^1.3.14",
+    "typescript": "^5.9.3"
+  }
+}
