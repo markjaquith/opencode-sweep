@@ -252,7 +252,7 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 #editor:not(.smiling) .grin, #editor:not(.talking) .bubble { display: none }
 #editor.erasing .tool { top: -24px; left: 52% }
 aside { display: grid; grid-template-columns: repeat(3,1fr); gap: 34px 6%; padding-bottom: 44px; font-size: 19px; font-weight: 700 }
-#usage { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; margin: 0; font: 750 14px var(--mono); letter-spacing: .08em; text-transform: uppercase }
+#usage { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; margin: 0; font: 750 17px var(--mono); letter-spacing: .08em; text-transform: uppercase }
 #usage::before, #usage::after { content: ''; flex: 1; height: 2px; background: currentColor }
 aside code { background: #e8defe; padding: 3px 6px; border-radius: 4px }
 aside p { font-size: 17px; font-weight: 450; margin-bottom: 0 }
