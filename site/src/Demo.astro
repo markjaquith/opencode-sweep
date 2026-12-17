@@ -183,7 +183,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     </div>
   </div>
   <figcaption>
-    <div class="companion">
+    <div class="companion" data-face="happy">
     <button id="mascot" aria-label="Poke the Sweep mascot">
     <svg class="face" viewBox="0 0 36 32" shape-rendering="geometricPrecision" aria-hidden="true">
       <g id="headphones">
@@ -255,12 +255,24 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   <button id="chill">Chill, chill. I was just playing.</button>
 </dialog>
 
+{import.meta.env.DEV && (
+  <select id="scene-menu" aria-label="Jump to demo scene" title="Jump to demo scene" style="
+    position: fixed; bottom: 14px; left: 14px; z-index: 10;
+    width: 104px; padding: 7px 10px; border: 2px solid var(--ink); border-radius: 8px;
+    background: #fffaf0; color: var(--ink); font: 600 13px var(--mono); box-shadow: 2px 2px;
+    cursor: pointer;
+  ">
+    <option value="" disabled selected>Scenes</option>
+  </select>
+)}
+
 <script>
   import { setupMascot } from './mascot'
   import { lines } from './dialogue'
   import { setupSpeech } from './speech'
   import { enableSound, setupSound } from './sound'
   import { setupTyping } from './typing'
+  import { afterFold, createStory, firstKey, glide, scenes, scrollDuration, type Chapter } from './scenes'
   const get = (selector: string) => document.querySelector<HTMLElement>(selector)!
   const demo = get('figure')
   const history = get('.history')
@@ -268,17 +280,16 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   const card = get('#card')
   const summaries = JSON.parse(card.dataset.summaries!)
   const thought = get('#thought')
-  const overwhelmed = lines.overwhelmed
   const companion = get('.companion')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const speech = setupSpeech(thought, reduced, JSON.parse(demo.dataset.stresses!))
-  let currentLine = overwhelmed
+  let currentLine = ''
   let asideTimer: number
-  function say(message: string) {
+  function say(message: string, instant = false) {
     clearTimeout(asideTimer)
     companion.classList.remove('deadpan')
     currentLine = message
-    speech.say(message)
+    speech.say(message, instant)
   }
 
   function deadpan(message: string, duration: number) {
@@ -289,32 +300,26 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   }
   const play = get('#play')
   const mascot = setupMascot(reduced, speech, {
-    onInstallReturn: () => say(lines.reminder),
+    onInstallReturn: () => {
+      story.returnFromPrank()
+      showScene()
+    },
     onRepeatPokes: () => deadpan(lines.fine, 2600),
   })
-  const scrollDuration = 7280
   const input = document.querySelector<HTMLInputElement>('#command-line')!
   const followup = get('#followup')
   const messages = Array.from(followup.children) as HTMLElement[]
   const questions = Array.from(followup.querySelectorAll('div'), el => el.textContent!)
   const caption = get('figcaption')
-  const glide = 550
   caption.style.setProperty('--glide', `${glide}ms`)
-  const riseAt = 600
-  const surpriseAt = riseAt + glide + 300
-  const reliefAt = surpriseAt + 1200
-  const descendAt = reliefAt + 3200
-  const nextPromptAt = descendAt + glide + 250
-  new ResizeObserver(() => {
+  function positionCard() {
     if (card.hidden) return
     const belowCard = card.getBoundingClientRect().bottom - demo.getBoundingClientRect().top + 24
     caption.style.setProperty('--card-offset', `${belowCard - caption.offsetTop}px`)
-  }).observe(card)
-  const thinkingAt = scrollDuration + 300
-  const typing = setupTyping(thinkingAt + 1100, questions, nextPromptAt)
-  const replyDelay = 600
-  const handoffAt = () => typing.sent.at(-1)! + replyDelay + 1600
-  let endAt = handoffAt()
+  }
+  new ResizeObserver(positionCard).observe(card)
+  const typing = setupTyping(firstKey, questions, afterFold)
+  let story = createStory(typing.sent)
   const previousPrompts = Array.from(transcript.querySelectorAll('div'), prompt => prompt.textContent!)
   let prompts = [...previousPrompts]
   let promptIndex = prompts.length
@@ -331,52 +336,53 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     input.value = prompts[promptIndex] ?? ''
     input.setSelectionRange(input.value.length, input.value.length)
   }
-  let time = reduced ? endAt : 0
+  let time = 0
   let running = false
   let frame: number
   let last: number
 
-  let messageCount = 0
-  let didFold = false
-  let didExpand = false
-  function setFold(folded: boolean, includeReply = false) {
+  function setFold() {
+    const folded = story.transcript !== 'open'
+    const includeReply = story.transcript === 'closed'
     demo.classList.toggle('folded', folded)
     transcript.hidden = folded
     card.hidden = !folded
-    followup.hidden = !messageCount || includeReply
-    const summary = summaries[includeReply ? messageCount : 0]
+    followup.hidden = !story.messageCount || includeReply
+    const summary = summaries[includeReply ? story.messageCount : 0]
     card.querySelector('strong')!.textContent = summary.title
     card.querySelector('small')!.textContent = summary.stats
   }
 
-  function render() {
-    demo.classList.toggle('scrolling', time < scrollDuration - 260)
-    const folded = typing.render(time)
-    if (folded && !transcript.hidden) remember('/sweep')
-    const count = questions.reduce((total, _, i) => {
-      const elapsed = time - typing.sent[i + 1]
-      return total + (elapsed >= replyDelay ? 2 : elapsed >= 0 ? 1 : 0)
-    }, 0)
-    if (count !== messageCount || transcript.hidden !== folded || (!count && !followup.hidden)) {
+  function showScene(instant = false) {
+    const cue = scenes[story.scene]
+    demo.dataset.scene = story.scene
+    demo.dataset.action = cue.action
+    demo.classList.toggle('scrolling', cue.position === 'history')
+    demo.classList.toggle('at-card', cue.position === 'card')
+    demo.classList.toggle('reading', !cue.line)
+    companion.dataset.face = cue.face
+    if (cue.position === 'install') mascot.moveToInstall(instant)
+    if (cue.line !== currentLine || companion.classList.contains('deadpan')) say(cue.line, instant)
+  }
+
+  function render(seeking = false, silent = false) {
+    typing.render(time, seeking)
+    if (time >= story.times.folded && (seeking || story.transcript === 'open')) remember('/sweep')
+    const previous = story.scene
+    const before = story.transcript
+    const previousCount = story.messageCount
+    story.advance(time)
+    if (seeking || story.messageCount !== previousCount || before !== story.transcript) {
       messages.forEach((el, i) => {
-        if (i >= messageCount && i < count && i % 2 === 0) remember(el.textContent!)
-        el.hidden = i >= count
+        if (i >= previousCount && i < story.messageCount && i % 2 === 0) remember(el.textContent!)
+        el.hidden = i >= story.messageCount
       })
-      messageCount = count
-      setFold(folded)
+      setFold()
     }
-    const sinceFold = time - typing.sent[0]
-    const reading = folded && sinceFold < reliefAt
-    demo.classList.toggle('at-card', sinceFold >= riseAt && sinceFold < descendAt)
-    demo.classList.toggle('reading', reading)
-    demo.classList.toggle('taking-in', reading && sinceFold < surpriseAt)
-    const message = time >= endAt ? lines.handoff
-      : folded && !reading ? lines.relieved
-      : time >= thinkingAt ? lines.thinking : overwhelmed
-    if (currentLine !== message) say(message)
+    if (seeking || previous !== story.scene) showScene(silent)
     // Scrub back through the conversation and return to the latest reply.
     const t = Math.min(time / scrollDuration, 1)
-    history.scrollTop = folded ? history.scrollHeight : (history.scrollHeight - history.clientHeight) *
+    history.scrollTop = story.transcript !== 'open' ? history.scrollHeight : (history.scrollHeight - history.clientHeight) *
       (1 - 0.72 * Math.sin(t * Math.PI * 2) ** 2 * (1 - t * .5))
   }
 
@@ -384,7 +390,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     time += Math.min(now - last, 100)
     last = now
     render()
-    if (time >= endAt) pause()
+    if (time >= story.times.handoff) pause()
     else frame = requestAnimationFrame(tick)
   }
 
@@ -392,61 +398,58 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     cancelAnimationFrame(frame)
     running = false
     demo.classList.add('paused')
-    demo.classList.toggle('finished', time >= endAt)
+    const finished = scenes[story.scene].action === 'interactive'
+    demo.classList.toggle('finished', finished)
     get('#typing').hidden = true
     input.hidden = false
     const active = document.activeElement
-    if (time >= endAt && (active === document.body || active?.closest('.bar'))) {
+    if (finished && (active === document.body || active?.closest('.bar'))) {
       input.focus({ preventScroll: true })
     }
-    play.setAttribute('aria-label', time >= endAt ? 'Play again' : 'Play demo')
+    play.setAttribute('aria-label', finished ? 'Play again' : 'Play demo')
   }
 
-  function start() {
+  function start(chapter?: Chapter, silent = false) {
     if (navigator.userActivation?.isActive) enableSound()
-    mascot.reset()
-    if (time >= endAt) time = 0
-    if (!time) {
-      didFold = didExpand = false
+    cancelAnimationFrame(frame)
+    if (chapter) {
+      mascot.reset(false)
+      speech.reset()
+      currentLine = ''
+      clearTimeout(asideTimer)
+      companion.classList.remove('deadpan')
       prompts = [...previousPrompts]
       promptIndex = prompts.length
-      messageCount = 0
       mascot.returnToDemo()
-      say(overwhelmed)
       typing.reset()
-      endAt = handoffAt()
+      story = createStory(typing.sent)
+      time = story.times[chapter]
     }
-    if (running) return
     running = true
     input.value = ''
     input.hidden = true
     get('#typing').hidden = false
     demo.classList.remove('paused', 'finished', 'tried')
     play.setAttribute('aria-label', 'Pause demo')
+    if (chapter) {
+      render(true, silent)
+      if (chapter === 'handoff') return pause()
+    }
     last = performance.now()
     frame = requestAnimationFrame(tick)
   }
 
-  play.onclick = () => running ? pause() : start()
-  get('#replay').onclick = () => { time = 0; start() }
+  play.onclick = () => running ? pause() : start(time >= story.times.handoff ? 'overwhelmed' : undefined)
+  get('#replay').onclick = () => start('overwhelmed')
   setupSound(get('#sound'))
   history.onwheel = history.ontouchstart = history.onkeydown = () => { if (running) pause() }
-  function command(sweep: boolean) {
-    const fold = sweep && (!transcript.hidden || !followup.hidden)
-    const wasFolded = transcript.hidden
-    time = endAt
-    demo.classList.remove('reading', 'taking-in', 'at-card')
+  function command(sweep: boolean, instant = false) {
+    story.command(sweep)
+    time = story.times.handoff
     pause()
-    setFold(fold, fold && messageCount > 0)
-    if (transcript.hidden) didFold = true
-    else if (wasFolded) didExpand = true
-    if (didFold && didExpand) {
-      mascot.moveToInstall()
-      say(lines.success)
-    } else {
-      say(fold ? lines.folded : lines.expanded)
-    }
-    history.scrollTop = fold ? 0 : history.scrollHeight
+    setFold()
+    showScene(instant)
+    history.scrollTop = story.transcript === 'open' ? history.scrollHeight : 0
     input.focus({ preventScroll: true })
   }
   card.onclick = () => command(false)
@@ -487,6 +490,9 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     }
     remember(text)
     if (name === 'sweep' || name === 'unsweep') return command(name === 'sweep')
+    requestKey(text)
+  }
+  function requestKey(text: string) {
     mascot.reset()
     speech.leave()
     get('#question').textContent = text
@@ -546,6 +552,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     get('#start-demo').hidden = true
     get('.bar').inert = get('.screen').inert = false
   }
+  let entrance: Animation | undefined
   get('#start-demo').onclick = async () => {
     enableSound()
     const preview = get('#start-demo > svg')
@@ -556,26 +563,109 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     const width = parseFloat(style.width) * Math.hypot(pose.a, pose.b)
     const opacity = style.opacity
     demo.classList.replace('preview', 'entering')
+    demo.dataset.scene = 'entrance'
     get('#start-demo').hidden = true
     const mascotButton = get('#mascot')
     const to = mascotButton.getBoundingClientRect()
     const dx = from.left + from.width / 2 - (to.left + to.width / 2)
     const dy = from.top + from.height / 2 - (to.top + to.height / 2)
-    await mascotButton.animate([
+    entrance = mascotButton.animate([
       { transform: `translate(${dx}px, ${dy}px) rotate(${tilt + 6}deg) scale(${width / to.width})`, opacity },
       { transform: 'none', opacity: 1 },
-    ], { duration: 580, easing: 'cubic-bezier(.35, 0, .2, 1)' }).finished
+    ], { duration: 580, easing: 'cubic-bezier(.35, 0, .2, 1)' })
+    try { await entrance.finished } catch { return }
+    entrance = undefined
     demo.classList.remove('entering')
     dismissPreview()
     play.focus({ preventScroll: true })
-    start()
-    render()
+    start('overwhelmed')
   }
   if (reduced) {
     dismissPreview()
-    render()
-    pause()
+    start('handoff', true)
   } else {
     history.scrollTop = history.scrollHeight
+  }
+
+  if (import.meta.env.DEV) {
+    const menu = document.querySelector<HTMLSelectElement>('#scene-menu')!
+    const jumps = new Map<string, () => void>()
+    function group(label: string, entries: Record<string, () => void>) {
+      const group = document.createElement('optgroup')
+      group.label = label
+      for (const [name, jump] of Object.entries(entries)) {
+        group.append(new Option(name, name))
+        jumps.set(name, jump)
+      }
+      menu.append(group)
+    }
+
+    // Land at a stable pose without animating from the last scene's coordinates.
+    function seek(chapter: Chapter, silent = false) {
+      caption.style.transition = 'none'
+      start(chapter, silent)
+      positionCard()
+      caption.getBoundingClientRect()
+      caption.style.transition = ''
+      if (chapter === 'handoff') input.focus({ preventScroll: true })
+    }
+    function interactive(install = false) {
+      seek('handoff', true)
+      hideHint()
+      if (install) {
+        command(true, true)
+        command(false, true)
+      }
+    }
+    function prank(from: 'start' | 'writing' | 'talking', install = false) {
+      interactive(install)
+      void mascot.prank(from)
+    }
+    group('Playback', {
+      'Play overlay': () => {
+        seek('overwhelmed', true)
+        pause()
+        demo.classList.add('preview')
+        demo.dataset.scene = 'preview'
+        companion.dataset.face = 'happy'
+        get('#start-demo').hidden = false
+        get('.bar').inert = get('.screen').inert = true
+      },
+      'Opening line': () => seek('overwhelmed'),
+      'Hmm…': () => seek('thinking'),
+      'Type /sweep': () => seek('sweep', true),
+      'Fold → fly up': () => seek('folded'),
+      'Surprise': () => seek('surprise'),
+      'Ahhh…': () => seek('relief'),
+      'Type Done?': () => seek('question', true),
+      'Agent reply': () => seek('waiting', true),
+    })
+    group('Interactive', {
+      'You try it!': () => seek('handoff'),
+      'All tucked away': () => { interactive(); command(true) },
+      'Expanded': () => { interactive(); command(false) },
+      'Fly to install': () => { interactive(); command(true, true); command(false) },
+      'At install': () => interactive(true),
+      'Typo': () => { interactive(); deadpan(lines.correction, 1800) },
+    })
+    group('Easter eggs', {
+      'Dodge': () => { interactive(); get('#mascot').focus({ preventScroll: true }); mascot.dodge() },
+      'Bullies · full': () => prank('start'),
+      'Bullies · writing': () => prank('writing'),
+      'Bullies · punchline': () => prank('talking'),
+      'Bullies · from install': () => prank('start', true),
+      'This is fine': () => { interactive(); mascot.showGraffiti(); deadpan(lines.fine, 2600) },
+      'API prompt': () => { interactive(); requestKey('Hello!') },
+      'API scare': () => { interactive(); requestKey('Hello!'); scare() },
+      'API scare · from install': () => { interactive(true); requestKey('Hello!'); scare() },
+    })
+    menu.onchange = () => {
+      const jump = jumps.get(menu.value)
+      menu.selectedIndex = 0
+      entrance?.cancel()
+      demo.classList.remove('entering')
+      dismissPreview()
+      jump?.()
+    }
   }
 </script>

@@ -89,7 +89,7 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
   }
 
   // Lay out complete lines first so neither the bubble nor the mascot shifts.
-  function speak(...lines: [HTMLElement, string][]) {
+  function deliver(instant: boolean, lines: [HTMLElement, string][]) {
     stop()
     for (const [element, text] of lines) {
       element.replaceChildren()
@@ -125,13 +125,22 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
       }
       burble()
     }
-    if (reduced) stop()
+    if (instant || reduced) stop()
     else next()
   }
 
-  function say(text: string) {
+  function speak(...lines: [HTMLElement, string][]) {
+    deliver(false, lines)
+  }
+  function say(text: string, instant = false) {
     line = text
-    if (!away) speak([bubble, line])
+    if (!away) deliver(instant, [[bubble, line]])
+  }
+  function reset() {
+    stop()
+    away = false
+    line = ''
+    bubble.replaceChildren()
   }
   function leave() {
     away = true
@@ -141,5 +150,5 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
     away = false
     say(line)
   }
-  return { say, speak, stop, leave, resume }
+  return { say, speak, reset, leave, resume }
 }

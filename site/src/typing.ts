@@ -46,11 +46,11 @@ export function setupTyping(startAt: number, questions: string[], afterFold: num
     }
   }
 
-  function render(time: number) {
-    // Reduced motion jumps straight to the interactive state.
-    if (time >= sent.at(-1)! + 520) next = strokes.length
+  function render(time: number, seeking = false) {
+    // Restore the keys still on screen without playing every skipped click.
+    if (seeking && time >= sent.at(-1)! + 520) next = strokes.length
     while (next < strokes.length && time >= strokes[next].at) {
-      const { key, first } = strokes[next++]
+      const { key, first, at } = strokes[next++]
       if (first) overlay.replaceChildren()
       const enter = key === '↵'
       const cap = document.createElement('kbd')
@@ -60,11 +60,10 @@ export function setupTyping(startAt: number, questions: string[], afterFold: num
       if (overlay.childElementCount > 7) overlay.firstElementChild!.remove()
       overlay.classList.add('visible')
       typed.textContent = enter ? '' : typed.textContent + key
-      click(enter)
+      if (!seeking || at === time) click(enter)
     }
     const last = strokes[next - 1]
     if (last?.key === '↵' && time >= last.at + 520) overlay.classList.remove('visible')
-    return time >= sent[0]
   }
 
   reset()

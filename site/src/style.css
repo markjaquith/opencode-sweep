@@ -39,8 +39,7 @@ figure:before { content: ''; position: absolute; inset: -6% -5% 10% -5%; z-index
 .terminal { background: #1e1e2e; color: #cdd6f4; border-radius: 15px; border: 3px solid var(--ink); overflow: hidden; box-shadow: 8px 9px #b69aff, 8px 9px 0 3px var(--ink); font: 450 clamp(12px, 1.07vw, 14px)/1.55 var(--mono) }
 .terminal { position: relative }
 .preview figcaption { visibility: hidden }
-.entering #thought, .entering .face .dizzy { visibility: hidden }
-.entering .face .happy { display: block }
+.entering #thought { visibility: hidden }
 .preview :is(.bar, .screen) { opacity: .32 }
 #start-demo:not([hidden]) { position: absolute; inset: 0; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 20px; color: var(--ink); width: 100%; backdrop-filter: blur(1px) }
 #start-demo > svg { width: 92px; transform: rotate(-8deg) }
@@ -102,8 +101,11 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .dizzy { animation: wobble .55s steps(3) infinite alternate }
 @keyframes wobble { to { transform: translateY(1.5px) } }
 .paused .dizzy, .paused .cursor { animation-play-state: paused }
-.face .happy, .folded .dizzy { display: none }
-.folded .happy { display: block }
+.face :is(.happy, .watching, .dizzy, .surprised), .face #neutral { display: none }
+[data-face="happy"] .face .happy,
+[data-face="watching"] .face .watching,
+[data-face="dizzy"] .face .dizzy,
+[data-face="surprised"] .face .surprised { display: block }
 .folded .face { transform: rotate(5deg) }
 #command-line { width: 100%; padding: 0; border: none; background: transparent; color: inherit; caret-color: #f5c2e7; font: inherit }
 #command-line:not([hidden]) { display: block }
@@ -158,8 +160,8 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 }
 .bubble { text-wrap: balance; width: min(370px, 76%); position: relative; background: white; border: 2px solid; border-radius: 16px; padding: 12px 17px; font-weight: 600; line-height: 1.35; box-shadow: 3px 3px }
 .bubble:before { content: ''; width: 13px; height: 13px; position: absolute; left: -9px; top: 45%; background: white; border: solid; border-width: 0 0 2px 2px; transform: rotate(45deg) }
-.face .watching, .face #neutral, .finished .dizzy, .finished #mascot:is(.looking, .dodging) .happy { display: none }
-.finished .happy, .finished .looking:not(.dodging) .watching, .finished .dodging #neutral { display: block }
+.finished #mascot:is(.looking, .dodging) .happy { display: none }
+.finished .looking .watching, .finished .dodging #neutral { display: block }
 .finished .face { transition: translate .24s ease-out }
 .finished .dodging .face { translate: -58% 24%; transform: rotate(-15deg) }
 #thought { transition: opacity .16s ease-out }
@@ -171,14 +173,10 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
     25% { transform: scale(1.14); -webkit-text-stroke: .055em currentColor }
   }
 }
-.reading .face .happy { display: none }
-.face .surprised { display: none }
-.taking-in .companion:not(.deadpan) .watching,
-.reading:not(.taking-in) .companion:not(.deadpan) .surprised { display: block }
 .reading .face { transform: rotate(-6deg) }
 .reading .companion:not(.deadpan) #thought { opacity: 0 }
 .finished .dodging + #thought { opacity: 0; transition-duration: .09s }
-.deadpan #mascot :is(.happy, .watching, .dizzy) { display: none }
+.deadpan #mascot :is(.happy, .watching, .dizzy, .surprised) { display: none }
 .deadpan .face #neutral { display: block }
 .away #mascot, .away #thought { visibility: hidden }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
