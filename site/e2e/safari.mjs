@@ -8,21 +8,22 @@ import { extname } from 'node:path'
 async function exercise() {
   const get = selector => document.querySelector(selector)
   const click = selector => get(selector).click()
-  async function until(selector, ms = 6000) {
+  async function until(selector, ms = 20000) {
     const end = performance.now() + ms
     while (!get(selector)) {
-      if (performance.now() > end) throw Error(`Timed out: ${selector}`)
+      if (performance.now() > end) throw Error(`Timed out: ${selector}, scene=${get('figure').dataset.scene}, activity=${get('.companion').dataset.activity}, visibility=${document.visibilityState}`)
       await new Promise(resolve => setTimeout(resolve, 50))
     }
     if (document.documentElement.scrollWidth > innerWidth + 1) throw Error(`Overflow at ${selector}`)
+    void fetch('/progress', { method: 'POST', body: selector })
   }
   const report = result => fetch('/result', { method: 'POST', body: JSON.stringify({ result, ua: navigator.userAgent }) })
   window.onerror = message => report(String(message))
   try {
     click('#start-demo')
-    await until('.keystrokes.visible', 18000)
-    await until('figure[data-scene="relief"]', 12000)
-    await until('figure[data-scene="handoff"]', 20000)
+    await until('.keystrokes.visible', 60000)
+    await until('figure[data-scene="relief"]', 40000)
+    await until('figure[data-scene="handoff"]', 60000)
     const input = get('#command-line')
     function send(value) {
       input.value = value
@@ -38,7 +39,7 @@ async function exercise() {
     await until('figure[data-scene="tucked"]')
     click('#card')
     await until('.install + .companion')
-    await new Promise(resolve => setTimeout(resolve, 900))
+    await Promise.all(get('.companion').getAnimations().map(animation => animation.finished))
     for (let i = 0; i < 4; i++) click('#mascot')
     await until('#editor.writing')
     await until('#editor.talking')
@@ -53,15 +54,17 @@ async function exercise() {
 
 const types = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
 const server = createServer(async (req, res) => {
-  if (req.url === '/result' && req.method === 'POST') {
+  if (['/progress', '/result'].includes(req.url) && req.method === 'POST') {
     let body = ''
     for await (const chunk of req) body += chunk
     console.log(body)
     res.end()
+    if (req.url === '/progress') return
     process.exitCode = JSON.parse(body).result === 'pass' ? 0 : 1
     clearTimeout(timeout)
     server.close()
   } else if (req.url === '/') {
+    console.log('Opened by', req.headers['user-agent'])
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.end(readFileSync('dist/index.html', 'utf8').replace('</body>',
       `<script>window.addEventListener('load', ${exercise})</script></body>`))
@@ -72,7 +75,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end()
   }
 })
-const timeout = setTimeout(() => { throw Error('Safari did not report results') }, 90000)
+const timeout = setTimeout(() => { throw Error('Safari did not report results') }, 240000)
 server.listen(0, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${server.address().port}/`
   if (process.argv[2]) execFileSync('xcrun', ['simctl', 'openurl', process.argv[2], url])

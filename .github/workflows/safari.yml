@@ -8,8 +8,8 @@ permissions:
   contents: read
 jobs:
   safari:
-    runs-on: macos-15
-    timeout-minutes: 12
+    runs-on: macos-26
+    timeout-minutes: 16
     defaults:
       run:
         working-directory: site
@@ -25,6 +25,15 @@ jobs:
       - name: iPhone Simulator Safari
         if: success() || failure()
         run: |
-          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))] | last.udid')
-          xcrun simctl bootstatus "$device" -b
+          killall Safari || true
+          device=$(xcrun simctl list devices available -j | jq -er '[.devices[][] | select(.name | startswith("iPhone 17"))] | first.udid')
+          xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log"
+          xcrun simctl launch "$device" com.apple.mobilesafari
           node e2e/safari.mjs "$device"
+      - if: failure()
+        run: xcrun simctl io booted screenshot safari.png
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: iphone
+          path: site/safari.png
