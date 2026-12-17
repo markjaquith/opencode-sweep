@@ -55,15 +55,10 @@
 #stress b { font: 900 16px serif; margin-right: 4px }
 .foot { justify-content: space-between; margin: 25px 2px 0; flex-wrap: wrap }
 #status { color: var(--purple); font-weight: 700 }
-@media (max-width: 800px) {
-  .studio header { gap: 10px; flex-wrap: wrap }
-  .studio h1 { font-size: 18px; padding-left: 10px }
-  .studio .brand { font-size: 24px }
-  #changes, .toolbar .spacer { display: none }
-  .editor { padding: 15px }
-  .stage { flex-wrap: wrap; gap: 16px }
-  #actor { width: 66px }
-  #preview { font-size: 16px; width: calc(100% - 86px) }
-  #levels { order: 4; width: 100%; overflow: auto }
-  #levels button { flex: 1; padding-inline: 6px }
+#small-screen { display: none }
+@media (max-width: 900px) {
+  .studio > :not(#small-screen) { display: none }
+  #small-screen { display: block; text-align: center; padding: 18svh 5% 0 }
+  #small-screen h1 { white-space: normal; font-size: 32px; border: none; padding: 0; margin: 20px auto; text-wrap: balance }
+  #small-screen a { color: var(--purple) }
 }

@@ -16,6 +16,12 @@ import { stressesFor } from '../pronunciation'
     <title>Line studio · Sweep</title>
   </head>
   <body class="studio" data-stresses={JSON.stringify(stressesFor(Object.values(lines).join(' '), true))}>
+    <div id="small-screen">
+      <img src="/broom.svg" width="60" alt="" />
+      <h1>Line Studio needs a bigger screen.</h1>
+      <p>Open this page on a desktop to edit the mascot’s voice.</p>
+      <a href="/">← Back to Sweep</a>
+    </div>
     <header>
       <a href="/" class="brand"><img src="/broom.svg" width="38" alt=""/>Sweep</a>
       <h1>Line studio</h1>
@@ -66,7 +72,12 @@ import { stressesFor } from '../pronunciation'
     </div>
     <textarea id="fallback" aria-label="JSON to copy" readonly hidden></textarea>
     <script>
-      import '../studio/studio'
+      const desktop = matchMedia('(min-width: 901px)')
+      function loadStudio() {
+        if (desktop.matches) void import('../studio/studio')
+      }
+      desktop.addEventListener('change', loadStudio)
+      loadStudio()
     </script>
   </body>
 </html>

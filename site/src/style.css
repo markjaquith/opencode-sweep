@@ -14,7 +14,8 @@ body { width: min(90%, 1220px); margin: auto }
 button, a { color: inherit; font: inherit }
 button, a, select, .try-it svg { cursor: url('/pointer.svg') 12 2, pointer }
 input, textarea, .try-it, #decoy { cursor: url('/ibeam.svg') 9 14, text }
-button { border: 0; background: none; padding: 0 }
+button { border: 0; background: none; padding: 0; touch-action: manipulation }
+.shortcuts { display: none }
 a { text-decoration: none; font-weight: 700 }
 a:hover { color: var(--purple) }
 header, footer, .brand, header a, .install, .bar, figcaption { display: flex; align-items: center }
@@ -98,7 +99,7 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .install + .companion { position: absolute; top: calc(100% + 40px); left: 0 }
 .install + .companion .bubble { max-width: 310px }
 #mascot { flex: none; width: 90px; cursor: var(--arrow); user-select: none }
-@media (min-width: 901px) {
+@media (any-pointer: fine) {
   .finished #mascot { position: relative; cursor: pointer }
   /* Keep the cursor on the button as the face changes and dodges underneath it. */
   .finished #mascot .face { pointer-events: none }
@@ -195,7 +196,7 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 .deadpan #mascot :is(.happy, .watching, .dizzy, .surprised) { display: none }
 .deadpan .face #neutral { display: block }
 .away #mascot, .away #thought { visibility: hidden }
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   #start-demo > svg, .finished #mascot:not(.dodging) .face { animation: breathe 3.8s ease-in-out infinite alternate }
   @keyframes breathe {
     from { transform: translate(-2px, 3px) rotate(-4deg) scale(.98); opacity: .94 }
@@ -218,25 +219,100 @@ aside code { background: #e8defe; padding: 3px 6px; border-radius: 4px }
 aside p { font-size: 17px; font-weight: 450; margin-bottom: 0 }
 footer { padding: 24px 0 36px; gap: 22px; border-top: 1px solid #201d2733; font-size: 14px; flex-wrap: wrap }
 footer span { margin-right: auto }
+@media (max-width: 900px), (pointer: coarse) {
+  :root { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+  .bar { height: 46px; padding: 0 4px 0 14px }
+  .bar button { width: 44px; height: 44px }
+  .paused:not(.preview) .shortcuts { display: flex; gap: 8px; margin-top: 10px }
+  .shortcuts button { flex: 1; min-height: 44px; background: #36334c; color: #dac1ff; border: 1px solid #73628f; border-radius: 7px; font: 650 14px var(--mono) }
+  .shortcuts button:active { color: var(--ink); background: var(--yellow) }
+  #command-line { font-size: 16px; line-height: 24px }
+  #mascot { -webkit-tap-highlight-color: transparent }
+  #dismiss { min-height: 44px }
+  #alarm { padding: 12px; max-height: 96dvh; overflow: auto }
+  #agent { padding: 18px }
+  .history { overflow-wrap: anywhere }
+  #copy { min-width: 44px; min-height: 44px }
+}
 @media (max-width: 900px) {
   body { max-width: 610px }
   main, aside { grid-template-columns: 100%; gap: 42px }
-  main { padding: 30px 0 52px }
+  main { padding: 20px 0 42px }
+  h1 { margin: 18px 0 22px }
+  section p { margin-bottom: 24px }
   header { padding: 18px 0 }
   .install { font-size: clamp(11px, 3.55vw, 17px) }
   figure { width: calc(100% - 10px) }
-  figcaption { margin-left: 0 }
+  figcaption { margin: 26px 6px 0 }
+  figcaption:not(:has(.companion)) { display: none }
   .companion { gap: 16px; font-size: 14px }
-  .install + .companion { position: static; margin-top: 40px }
-  #mascot { width: 20% }
+  .install + .companion { position: static; margin-top: 30px }
+  #mascot { width: min(20%, 86px) }
+  .finished .dodging .face { translate: 58% 24%; transform: rotate(15deg) }
+  .finished #mascot.dodging::before { inset: -15% -73% -39% -15% }
+  #editor .bubble { width: min(340px, 90vw - 100px); padding: 10px 12px; font-size: 15px }
   #thought { padding: 10px 12px }
   .screen { padding: 0 9px 10px }
+  .history { height: clamp(205px, 31svh, 282px); margin: 10px 0 }
+  .prompt, #card { padding: 10px }
+  .try-it { left: 10px; top: 10px }
+  .try-it svg { width: min(45vw, 200px) }
+  .keystrokes { left: 6px; font-size: min(4.7vw, 18px) }
   aside { gap: 28px }
-  footer { gap: 12px }
+  footer { gap: 12px; padding: 14px 0 max(24px, env(safe-area-inset-bottom)) }
+  footer a { display: inline-flex; align-items: center; min-height: 44px }
 }
-@media (max-width: 480px) {
-  .brand { display: grid; grid-template-columns: auto 1fr; row-gap: 4px }
-  .brand span { grid-column: 1 / -1 }
+@media (max-width: 550px) {
+  main { gap: 32px; padding-top: 12px }
+  #start-demo:not([hidden]) { gap: 12px }
+  #start-demo > svg { width: 76px }
+  #start-demo span { font-size: 19px; padding: 10px 20px }
+  .brand { display: grid; grid-template-columns: auto 1fr; row-gap: 4px; font-size: 29px }
+  .brand span { grid-column: 1 / -1; font-size: 16px; width: fit-content }
+  header a { min-height: 44px }
+  .bar strong { left: 25%; transform: none; font-size: 13px }
+  .dots { width: 9px; height: 9px; box-shadow: 14px 0 #ffda69, 28px 0 #9ee1a4 }
+  #card small { margin-left: 0; font-size: clamp(10px, 3vw, 12px); text-wrap: balance }
+}
+@media (max-width: 370px) {
+  section p { font-size: 16px }
+  .bar strong { left: 22%; font-size: 12px }
+  .install code { font-size: 3.1vw }
+  .terminal { font-size: 11px }
+  footer span { width: 100% }
+  footer { row-gap: 0 }
+}
+@media (max-width: 550px) and (max-height: 740px) {
+  header { padding: 10px 0 }
+  h1 { margin: 12px 0 16px }
+  section p { font-size: 16px; margin-bottom: 18px }
+  #start-demo:not([hidden]) { display: flex; align-items: center; justify-content: center; padding-bottom: 64px }
+  #start-demo > svg { width: 56px }
+  #start-demo span { font-size: 17px; padding: 10px 14px }
+}
+@media (min-width: 550px) and (max-width: 900px) and (max-height: 520px) {
+  .history { grid-column: 1 / -1; height: clamp(140px, 100svh - 228px, 210px); margin: 6px 0 }
+  #followup div { padding-block: 6px; margin: 6px 0 }
+  #card { margin-bottom: 6px; padding-block: 6px }
+  figcaption { min-height: 58px; margin-top: 20px }
+  #mascot { width: 60px }
+  .prompt { padding-block: 6px }
+  .try-it { top: 6px }
+  .paused:not(.preview) .screen { display: grid; grid-template-columns: 1fr auto; column-gap: 8px }
+  .try-it svg { width: 135px; left: 12em }
+  .paused:not(.preview) .shortcuts { margin: 0 }
+  .shortcuts button { padding: 0 10px; flex: auto }
+  #thought { padding-block: 6px }
+}
+@media (max-height: 520px) {
+  #alarm svg { width: 22dvh }
+  #alarm h2 { font-size: 25px; margin: 6px 0 }
+  #alarm p { margin: 8px 0; font-size: 13px }
+  #chill { padding: 10px 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dizzy, .cursor { animation: none }
+  .finished .face, #thought { transition: none }
 }
 @media (max-width: 450px) {
   #card span { display: none }

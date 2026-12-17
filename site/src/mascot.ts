@@ -17,7 +17,6 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
   const logo = document.querySelector<HTMLImageElement>('#wordmark')!
   const note = document.querySelector<SVGSVGElement>('#graffiti')!
   const ink = note.querySelector('path')!
-  const desktop = matchMedia('(min-width: 901px)')
   type Activity = 'idle' | 'looking' | 'dodging' | 'flying' | 'erasing' | 'writing' | 'talking' | 'smiling' | 'returning'
   let activity: Activity = 'idle'
   let bullies = false
@@ -32,7 +31,7 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     editor.hidden = !away
     editor.className = next === 'smiling' ? 'talking smiling' : next === 'returning' ? 'smiling' : next
   }
-  const ready = () => desktop.matches && home.closest('.finished') && editor.hidden
+  const ready = () => home.closest('.finished') && editor.hidden
   logo.after(note)
 
   function moveToInstall(instant = false) {
@@ -41,6 +40,9 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     caption.classList.add('finished')
     install.after(caption)
     const to = caption.getBoundingClientRect()
+    if (!instant && (to.top < 0 || to.bottom > innerHeight)) {
+      install.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' })
+    }
     if (!instant && !reduced && editor.hidden) {
       caption.animate([
         { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` },
@@ -59,6 +61,7 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
   let pokes: number[] = []
   let hasDodged = false
   let frame = 0
+  let dodgeTimer: number
   function relax() {
     if (!editor.hidden) return
     const dodged = activity === 'dodging'
@@ -68,6 +71,8 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
   function reset(resume = true) {
     const interrupted = !editor.hidden || activity === 'dodging'
     cancelAnimationFrame(frame)
+    clearTimeout(dodgeTimer)
+    hasDodged = false
     pokes = []
     home.classList.remove('gloved')
     act('idle')
@@ -79,7 +84,11 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     note.style.clipPath = ''
     if (interrupted && resume) speech.resume()
   }
-  desktop.addEventListener('change', () => reset())
+  let width = innerWidth
+  window.addEventListener('resize', () => {
+    if (width !== innerWidth && !editor.hidden) reset()
+    width = innerWidth
+  })
   function positionGlove(event: PointerEvent) {
     if (!ready() || event.pointerType !== 'mouse') return
     const box = home.getBoundingClientRect()
@@ -113,10 +122,17 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     hasDodged = true
   }
 
-  home.onclick = () => {
+  home.onclick = event => {
     if (!ready()) return
     punch()
-    if (!hasDodged) dodge()
+    if (!hasDodged) {
+      dodge()
+      if (!event.detail || !home.classList.contains('gloved')) {
+        dodgeTimer = window.setTimeout(() => {
+          if (activity === 'dodging') relax()
+        }, 850)
+      }
+    }
     const now = performance.now()
     pokes = pokes.filter(t => now - t < 1500)
     pokes.push(now)

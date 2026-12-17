@@ -4,3 +4,5 @@ node_modules/
 site/dist/
 site/.astro/
 .playwright-mcp/
+site/test-results/
+site/playwright-report/

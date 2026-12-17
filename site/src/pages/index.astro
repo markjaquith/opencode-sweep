@@ -83,7 +83,8 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
           feedback.textContent = 'Copied!'
         } catch {
           window.getSelection()?.selectAllChildren(command)
-          feedback.textContent = 'Selected — copy with ⌘C or Ctrl+C'
+          feedback.textContent = matchMedia('(pointer: coarse)').matches
+            ? 'Press and hold to copy' : 'Selected — copy with ⌘C or Ctrl+C'
         }
         clearTimeout(timer)
         timer = window.setTimeout(() => feedback.textContent = '', 2500)

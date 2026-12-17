@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e": "npm run build && playwright test",
     "build": "astro build",
     "dev": "astro dev"
   },
@@ -12,5 +13,8 @@
     "astro": "^7.5.2",
     "cmu-pronouncing-dictionary": "^3.0.0",
     "syllable": "^5.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

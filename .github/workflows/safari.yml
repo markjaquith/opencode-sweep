@@ -1,0 +1,30 @@
+name: Safari
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/safari.yml']
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: macOS Safari
+        run: node e2e/safari.mjs
+      - name: iPhone Simulator Safari
+        if: success() || failure()
+        run: |
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))] | last.udid')
+          xcrun simctl bootstatus "$device" -b
+          node e2e/safari.mjs "$device"

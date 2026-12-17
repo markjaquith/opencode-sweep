@@ -157,7 +157,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
       <div class="prompt">
         <div class="keystrokes" aria-hidden="true"></div>
         <div id="typing"><span id="typed"></span><span class="cursor"></span></div>
-        <input id="command-line" hidden aria-label="Demo command: /sweep or /unsweep" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="180"/>
+        <input id="command-line" hidden aria-label="Demo command: /sweep or /unsweep" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="180"/>
         <label class="try-it" for="command-line">
           <span class="cursor" aria-hidden="true"></span>
           <svg viewBox="0 0 243 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="You try it!">
@@ -169,6 +169,10 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
           </svg>
         </label>
         <b>Build</b> · Big Eggplant <span>OpenCode</span>
+      </div>
+      <div class="shortcuts">
+        <button>/sweep</button>
+        <button>/unsweep</button>
       </div>
     </div>
   </div>
@@ -185,7 +189,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
 <div id="editor" hidden aria-hidden="true">
   <svg viewBox="0 0 36 32" shape-rendering="crispEdges">
     <use href="#headphones"/>
-    <use class="grumpy" href="#neutral"/>
+    <use class="grumpy" href="#flat-mouth"/>
     <use class="grin" href="#smile"/>
   </svg>
   <svg class="tool" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
@@ -215,7 +219,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
 <dialog id="alarm" aria-labelledby="scolding">
   <svg viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true">
     <use href="#headphones"/>
-    <use class="angry" href="#angry"/>
+    <use class="angry" href="#scowl"/>
     <use class="relieved" href="#smile"/>
   </svg>
   <h2 id="scolding">{lines.warning}</h2>
@@ -223,7 +227,10 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   <button id="chill">Chill, chill. I was just playing.</button>
 </dialog>
 
-{import.meta.env.DEV && (
+{import.meta.env.DEV && (<>
+  <style is:inline>
+    @media (max-width: 900px) { #scene-menu { display: none } }
+  </style>
   <select id="scene-menu" aria-label="Jump to demo scene" title="Jump to demo scene" style="
     position: fixed; bottom: 14px; left: 14px; z-index: 10;
     appearance: none; width: 104px; padding: 7px 30px 7px 14px; border: 2px solid var(--ink); border-radius: 8px;
@@ -232,7 +239,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   ">
     <option value="" disabled selected>Scenes</option>
   </select>
-)}
+</>)}
 
 <script>
   import { setupMascot } from './mascot'
@@ -250,6 +257,14 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   const thought = get('#thought')
   const companion = get('.companion')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const touchLayout = matchMedia('(max-width: 900px), (pointer: coarse)')
+  function focusPrompt() {
+    if (touchLayout.matches) input.blur()
+    else input.focus({ preventScroll: true })
+  }
+  function frameDemo() {
+    if (touchLayout.matches) demo.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' })
+  }
   const speech = setupSpeech(thought, reduced, JSON.parse(demo.dataset.stresses!))
   let currentLine = ''
   let asideTimer: number
@@ -372,7 +387,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     input.hidden = false
     const active = document.activeElement
     if (finished && (active === document.body || active?.closest('.bar'))) {
-      input.focus({ preventScroll: true })
+      focusPrompt()
     }
     play.setAttribute('aria-label', finished ? 'Play again' : 'Play demo')
   }
@@ -401,6 +416,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     play.setAttribute('aria-label', 'Pause demo')
     if (chapter) {
       render(true, silent)
+      if (chapter === 'overwhelmed') frameDemo()
       if (chapter === 'handoff') return pause()
     }
     last = performance.now()
@@ -410,7 +426,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   play.onclick = () => running ? pause() : start(time >= story.times.handoff ? 'overwhelmed' : undefined)
   get('#replay').onclick = () => start('overwhelmed')
   setupSound(get('#sound'))
-  history.onwheel = history.ontouchstart = history.onkeydown = () => { if (running) pause() }
+  history.onwheel = history.ontouchmove = history.onkeydown = () => { if (running) pause() }
   function command(sweep: boolean, instant = false) {
     story.command(sweep)
     time = story.times.handoff
@@ -418,9 +434,18 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     setFold()
     showScene(instant)
     history.scrollTop = story.transcript === 'open' ? history.scrollHeight : 0
-    input.focus({ preventScroll: true })
+    focusPrompt()
+    if (story.scene !== 'success' && !instant) frameDemo()
   }
   card.onclick = () => command(false)
+  for (const button of demo.querySelectorAll<HTMLButtonElement>('.shortcuts button')) {
+    button.onclick = () => {
+      hideHint()
+      input.value = ''
+      remember(button.textContent!)
+      command(button.textContent === '/sweep')
+    }
+  }
 
   const agent = document.querySelector<HTMLDialogElement>('#agent')!
   const alarm = document.querySelector<HTMLDialogElement>('#alarm')!
@@ -450,6 +475,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     const text = input.value.trim()
     input.value = ''
     if (!text) return
+    if (touchLayout.matches) input.blur()
     const name = text.toLowerCase().replace(/^\//, '')
     if (text.startsWith('/') && name !== 'sweep' && name !== 'unsweep') {
       promptIndex = prompts.length
@@ -511,7 +537,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     alarm.classList.remove('calm')
     scolding.textContent = warning
     speech.resume()
-    input.focus({ preventScroll: true })
+    focusPrompt()
   }
   alarm.oncancel = event => { event.preventDefault(); calm() }
   get('#chill').onclick = calm
@@ -523,6 +549,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   let entrance: Animation | undefined
   get('#start-demo').onclick = async () => {
     enableSound()
+    frameDemo()
     const preview = get('#start-demo > svg')
     const from = preview.getBoundingClientRect()
     const style = getComputedStyle(preview)
