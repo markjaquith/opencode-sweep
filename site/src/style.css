@@ -187,7 +187,15 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
   @keyframes glitch { 25% { transform: skew(-12deg) translateX(6px) } 75% { transform: skew(8deg) translateX(-5px) } }
 }
 .bubble { text-wrap: balance; width: min(370px, 76%); position: relative; background: white; border: 2px solid; border-radius: 16px; padding: 12px 17px; font-weight: 600; line-height: 1.35; box-shadow: 3px 3px }
-.bubble:before { content: ''; width: 13px; height: 13px; position: absolute; left: -9px; top: 45%; background: white; border: solid; border-width: 0 0 2px 2px; transform: rotate(45deg) }
+.bubble {
+  /* Leave a straight edge for the tail even on a one-line bubble. */
+  border-top-left-radius: 16px min(16px, 50% - 12px);
+  border-bottom-left-radius: 16px min(16px, 50% - 12px);
+}
+.bubble::before {
+  content: ''; position: absolute; left: -16px; top: 50%; translate: 0 -50%;
+  width: 19px; height: 24px; background: url('/bubble-tail.svg') no-repeat;
+}
 .finished #mascot:is(.looking, .dodging) .happy { display: none }
 .finished .looking .watching, .finished .dodging #neutral { display: block }
 .finished .face { transition: translate .24s ease-out }
@@ -265,7 +273,7 @@ footer span { margin-right: auto }
   figure { width: calc(100% - 10px) }
   figcaption { margin: 26px 6px 0 }
   figcaption:not(:has(.companion)) { display: none }
-  .companion { gap: 16px; font-size: 14px }
+  .companion { gap: 20px; font-size: 14px }
   .install + .companion { position: static; margin-top: 30px }
   #mascot { width: min(20%, 86px) }
   .finished .dodging .face { translate: 58% 24%; transform: rotate(15deg) }
