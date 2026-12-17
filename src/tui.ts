@@ -52,7 +52,7 @@ function transcript(
 	}
 }
 
-function summary(messages: SessionMessageInfo[]) {
+function summary(messages: SessionMessageInfo[], options: Context["options"]) {
 	let users = 0,
 		steps = 0,
 		tools = 0,
@@ -76,27 +76,27 @@ function summary(messages: SessionMessageInfo[]) {
 			: seconds >= 60
 				? `${Math.floor(seconds / 60)}m ${seconds % 60}s`
 				: `${seconds}s`
-	const stats = [
-		{ value: String(users), label: users === 1 ? " prompt" : " prompts" },
-	]
-	if (agents.size)
+	const stats: { value: string; label: string }[] = []
+	function addCount(value: number, noun: string) {
 		stats.push({
-			value: String(agents.size),
-			label: agents.size === 1 ? " agent" : " agents",
+			value: String(value),
+			label: ` ${noun}${value === 1 ? "" : "s"}`,
 		})
-	if (tools)
-		stats.push({
-			value: String(tools),
-			label: tools === 1 ? " tool" : " tools",
-		})
-	if (elapsed) stats.push({ value: duration, label: "" })
-	if (cost) stats.push({ value: `$${cost.toFixed(2)}`, label: "" })
+	}
+	if (options.showPrompts !== false) addCount(users, "prompt")
+	if (options.showAgents !== false && agents.size)
+		addCount(agents.size, "agent")
+	if (options.showTools !== false && tools) addCount(tools, "tool")
+	if (options.showTime !== false && elapsed)
+		stats.push({ value: duration, label: "" })
+	if (options.showCost !== false && cost)
+		stats.push({ value: `$${cost.toFixed(2)}`, label: "" })
 	return { count: users + steps, stats }
 }
 
 export default {
 	id: "sweep",
-	setup({ renderer, ui, keymap, data, theme }: Context) {
+	setup({ renderer, ui, keymap, data, theme, options = {} }: Context) {
 		let expand: (() => void) | undefined
 		let sweptScroll: ScrollBoxRenderable | undefined
 
@@ -126,7 +126,7 @@ export default {
 				hidden.add(row)
 				row.visible = false
 			}
-			const { count, stats } = summary(messages)
+			const { count, stats } = summary(messages, options)
 			const accent = fg(theme.text.feedback.info.base)
 			const muted = fg(theme.text.muted)
 			const base = theme.background.raised.base

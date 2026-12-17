@@ -6,19 +6,20 @@ import sweep from "../src/tui.ts"
 
 type Command = { slash: { name: string }; run(): void }
 
-async function fixture() {
-	const screen = await createTestRenderer({ width: 80, height: 20 })
+async function fixture(options: Context["options"] = {}, width = 80) {
+	const screen = await createTestRenderer({ width, height: 20 })
 	const { renderer } = screen
 	const scroll = new ScrollBoxRenderable(renderer, {
 		stickyStart: "bottom",
 		flexGrow: 1,
 	})
 	renderer.root.add(scroll)
-	const messages: { type: string; id: string }[] = []
+	const messages: { type: string; id: string; [key: string]: unknown }[] = []
 	const route = { type: "session", sessionID: "one" }
 	const commands = new Map<string, () => void>()
 	const cleanup = sweep.setup({
 		renderer,
+		options,
 		theme: {
 			background: { raised: { base: "#222222" } },
 			text: {
@@ -52,6 +53,17 @@ async function fixture() {
 			messages.push({ id, type: "user" })
 			scroll.add(new TextRenderable(renderer, { id, content }))
 		},
+		reply(id: string) {
+			messages.push({
+				id,
+				type: "assistant",
+				agent: "build",
+				content: [{ type: "tool" }, { type: "tool" }],
+				time: { created: 1000, completed: 66000 },
+				cost: 0.42,
+			})
+			scroll.add(new TextRenderable(renderer, { id, content: "reply" }))
+		},
 		async frame(command?: string) {
 			if (command) commands.get(command)!()
 			await screen.renderOnce()
@@ -63,6 +75,57 @@ async function fixture() {
 		},
 	}
 }
+
+test.each([
+	[{}, "1 prompt · 1 agent · 2 tools · 1m 5s · $0.42"],
+	[{ showPrompts: false }, "1 agent · 2 tools · 1m 5s · $0.42"],
+	[{ showAgents: false }, "1 prompt · 2 tools · 1m 5s · $0.42"],
+	[{ showTools: false }, "1 prompt · 1 agent · 1m 5s · $0.42"],
+	[{ showTime: false }, "1 prompt · 1 agent · 2 tools · $0.42"],
+	[{ showCost: false }, "1 prompt · 1 agent · 2 tools · 1m 5s"],
+	[
+		{ showPrompts: false, showAgents: false, showTime: false, showCost: false },
+		"2 tools",
+	],
+] as const)("card details with %j", async (options, expected) => {
+	await using ui = await fixture(options)
+	ui.add("msg_1", "prompt")
+	ui.reply("msg_2")
+	const frame = await ui.frame("sweep")
+	expect(frame).toContain("2 previous messages")
+	expect(frame.split("\n")[2]?.trimEnd()).toBe(`┃     ${expected}`)
+})
+
+test("disabling all details leaves only the title and padding", async () => {
+	await using ui = await fixture({
+		showPrompts: false,
+		showAgents: false,
+		showTools: false,
+		showTime: false,
+		showCost: false,
+	})
+	ui.add("msg_1", "prompt")
+	ui.reply("msg_2")
+	expect(await ui.frame("sweep")).toContain("2 previous messages")
+	expect(ui.scroll.y).toBe(3) // title and one row of padding on each side
+	expect(await ui.frame("unsweep")).toContain("reply")
+})
+
+test("the detail row disappears when the enabled stats have no usage", async () => {
+	await using ui = await fixture({ showPrompts: false })
+	ui.add("msg_1", "prompt")
+	expect(await ui.frame("sweep")).toContain("1 previous message")
+	expect(ui.scroll.y).toBe(3)
+})
+
+test("wrapped details have separators only between stats on the same line", async () => {
+	await using ui = await fixture({ showPrompts: false }, 32)
+	ui.add("msg_1", "prompt")
+	ui.reply("msg_2")
+	const lines = (await ui.frame("sweep")).split("\n")
+	expect(lines[2]?.trimEnd()).toBe("┃     1 agent · 2 tools · 1m 5s")
+	expect(lines[3]?.trimEnd()).toBe("┃     $0.42")
+})
 
 test("new messages stay visible, then roll into one card; sweep again restores both", async () => {
 	await using ui = await fixture()

@@ -39,6 +39,30 @@ The card summarizes the messages loaded when you sweep. It counts prompts
 Time adds up completed assistant steps; cost uses the reported USD amounts.
 Zero usage is omitted. Switching sessions clears the fold.
 
+## Card details
+
+All five details are enabled by default. To hide any of them, replace the
+`"opencode-sweep"` entry in `~/.config/opencode/cli.json` with a plugin
+object. For example, to hide agents and cost:
+
+```json
+{
+  "plugins": [
+    {
+      "package": "opencode-sweep",
+      "options": {
+        "showAgents": false,
+        "showCost": false
+      }
+    }
+  ]
+}
+```
+
+Set any of `showPrompts`, `showAgents`, `showTools`, `showTime`, or `showCost`
+to `false` independently. If no details remain, the card shows just the
+message count and expand control.
+
 ## Compatibility
 
 Tested with OpenCode **2.5.1**. Sweep uses OpenCode's internal transcript row
