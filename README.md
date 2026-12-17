@@ -10,17 +10,20 @@ in the terminal client. It never compacts, deletes, or sends messages.
 
 ## Install
 
-From a checkout, add its **absolute directory path** to the `plugins` array
-in `~/.config/opencode/cli.json`:
+```sh
+opencode plugin add opencode-sweep
+```
+
+Alternatively, add `opencode-sweep` to the `plugins` array in
+`~/.config/opencode/cli.json`:
 
 ```json
 {
-  "plugins": ["/path/to/opencode-sweep"]
+  "plugins": ["opencode-sweep"]
 }
 ```
 
-Once published to npm, install with `opencode plugin add opencode-sweep`.
-Use only one installation method at a time.
+To update, run `opencode plugin update opencode-sweep`.
 
 ## Usage
 
