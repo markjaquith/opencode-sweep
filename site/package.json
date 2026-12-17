@@ -7,8 +7,10 @@
     "dev": "astro dev"
   },
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^5.2.0",
     "@fontsource-variable/jetbrains-mono": "^5.2.0",
-    "astro": "^7.5.2"
+    "@fontsource-variable/space-grotesk": "^5.2.0",
+    "astro": "^7.5.2",
+    "cmu-pronouncing-dictionary": "^3.0.0",
+    "syllable": "^5.0.1"
   }
 }

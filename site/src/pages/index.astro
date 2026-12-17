@@ -5,10 +5,10 @@ import '../style.css'
 import Demo from '../Demo.astro'
 
 const repo = 'https://github.com/markjaquith/opencode-sweep'
-const title = 'Sweep for OpenCode — Clear your view. Keep your context.'
+const title = 'Sweep for OpenCode — Clear your convo. Keep your context.'
 const description = 'Type /sweep to fold a long OpenCode conversation into one clickable card. Keep working without compacting or losing context.'
 const image = new URL('/social.png', Astro.site)
-const alt = 'Sweep for OpenCode: Clear your view. Keep your context. A smiling pixel face beside a folded conversation.'
+const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling pixel face beside a folded conversation.'
 ---
 <!doctype html>
 <html lang="en">
@@ -35,18 +35,21 @@ const alt = 'Sweep for OpenCode: Clear your view. Keep your context. A smiling p
   </head>
   <body>
     <header>
-      <div class="brand"><img width="44" height="44" src="/broom.svg" alt="" />Sweep</div>
+      <div class="brand">
+        <img width="44" height="44" src="/broom.svg" alt="" />Sweep
+        <span>for <img id="wordmark" width="117" height="21" src="/opencode-wordmark.svg" alt="OpenCode" /></span>
+      </div>
       <a href={repo}>
         <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>
         </svg>
-        GitHub ↗
+        GitHub
       </a>
     </header>
     <main>
       <section>
         <div class="tag">OpenCode plugin</div>
-        <h1>Clear your view.<br/>Keep your<br/><em>context.</em></h1>
+        <h1>Clear your convo.<br/><em>Keep your context.</em></h1>
         <p>Type <code>/sweep</code> to fold a long OpenCode conversation into one clickable card. Nothing gets deleted or compacted.</p>
         <div class="install">
           <code id="command">opencode plugin add opencode-sweep</code>
@@ -62,13 +65,13 @@ const alt = 'Sweep for OpenCode: Clear your view. Keep your context. A smiling p
     </main>
     <aside aria-label="Command reference">
       <div><code>/sweep</code><p>Fold the conversation. New messages appear below the card.</p></div>
-      <div><code>/sweep</code> again<p>Fold new messages into the same card. If everything’s folded, it opens.</p></div>
+      <div><code>/sweep</code> again<p>Fold new messages into the same card. If everything’s already folded, it opens.</p></div>
       <div><code>/unsweep</code><p>Bring it all back, even after new messages. Clicking the card works too.</p></div>
     </aside>
     <footer>
       <span>Made by <a href="https://markjaquith.com">Mark Jaquith</a></span>
-      <a href="https://www.npmjs.com/package/opencode-sweep">npm ↗</a>
-      <a href={`${repo}/blob/main/LICENSE`}>MIT license ↗</a>
+      <a href="https://www.npmjs.com/package/opencode-sweep">npm</a>
+      <a href={`${repo}/blob/main/LICENSE`}>MIT license</a>
     </footer>
     <script>
       const command = document.querySelector('#command')!
