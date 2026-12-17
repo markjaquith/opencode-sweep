@@ -101,7 +101,7 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .dizzy { animation: wobble .55s steps(3) infinite alternate }
 @keyframes wobble { to { transform: translateY(1.5px) } }
 .paused .dizzy, .paused .cursor { animation-play-state: paused }
-.face :is(.happy, .watching, .dizzy, .surprised), .face #neutral { display: none }
+.face :is(.happy, .watching, .dizzy, .surprised), .face #neutral, .face #angry { display: none }
 [data-face="happy"] .face .happy,
 [data-face="watching"] .face .watching,
 [data-face="dizzy"] .face .dizzy,

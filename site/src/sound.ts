@@ -42,9 +42,10 @@ export function playSound(seconds: number, sample: (t: number) => number) {
 type Note = { pitch: number, bend: number, duration: number, gain: number }
 
 export function chirp({ pitch, bend, duration, gain }: Note) {
-  // Pitch and glide are in semitones relative to A4.
-  const start = 440 * 2 ** (pitch / 12)
-  const end = 440 * 2 ** ((pitch + bend) / 12)
+  // Narrow both the intervals and the glides around the voice's center (B4).
+  const hz = (semitones: number) => 440 * 2 ** ((2 + (semitones - 2) * .8) / 12)
+  const start = hz(pitch)
+  const end = hz(pitch + bend)
   playSound(duration / 1000, t => {
     const u = t * 1000 / duration
     const phase = 2 * Math.PI * t * (start + (end - start) * u / 2)

@@ -4,9 +4,12 @@ import { spokenWord } from './dialogue'
 const lightWords = new Set("a an the at in on of for to and or but that it it's i i'm me my we you you're your are were".split(' '))
 type Stresses = Record<string, string>
 
-// **Phrases** stress each beat. ~Word~ falls, ^word^ rises. `Code` changes the lettering.
-// Keep punctuation attached to its word so it adds a pause, not another chirp.
-export function speechBeats(line: string, stresses: Stresses) {
+// One or two marks fall/rise, =word= holds level, unmarked words use English phrasing.
+export type Tone = '~~' | '~' | '=' | '^' | '^^' | ''
+export type Direction = { tone: Tone, stressed: boolean }
+// Optional syllable score: conversation{_,_,^!,~}. Auto = _, emphasis = !.
+const score = /\{((?:~~?|\^\^?|=|_)!?(?:,(?:~~?|\^\^?|=|_)!?)*)\}(?=[.,!?;:]*$)/
+export function parseLine(line: string) {
   let emphasis = false
   const words = (line.match(/\S+/g) ?? []).map(token => {
     let stressed = emphasis
@@ -15,52 +18,77 @@ export function speechBeats(line: string, stresses: Stresses) {
       if (emphasis) stressed = true
       return ''
     })
-    const tone = plain.match(/^([~^])([^~^]+)\1/)
-    const parts = (tone ? plain.replace(tone[0], tone[2]) : plain).split(/`([^`]+)`/)
-    const text = parts.join('')
-    return { text, parts, stressed, tone: tone?.[1], word: spokenWord(text) }
+    const notes = plain.match(score)?.[1].split(',').map(value => ({
+      tone: value.replace(/[!_]/g, '') as Tone, stressed: value.endsWith('!'),
+    }))
+    const bare = plain.replace(score, '')
+    const match = bare.match(/^(~~?|\^\^?|=)(.+?)\1([.,!?;:]*)$/)
+    const text = match ? match[2] + match[3] : bare
+    return { text, stressed, tone: (match?.[1] ?? '') as Tone, notes }
   })
+  return words
+}
 
+export function directions(token: ReturnType<typeof parseLine>[number], stresses: Stresses) {
+  const word = spokenWord(token.text)
+  const pattern = Object.hasOwn(stresses, word) ? stresses[word] : '1'
+  return Array.from(pattern, (stress, i) => {
+    const last = i === pattern.length - 1
+    const direction: Direction = token.notes?.[i] ?? { tone: last ? token.tone : '', stressed: token.stressed }
+    return { ...direction, stress, last }
+  })
+}
+
+export function speechBeats(line: string, stresses: Stresses) {
+  const words = parseLine(line).map(token => {
+    const parts = token.text.split(/`([^`]+)`/)
+    const text = parts.join('')
+    return { ...token, text, parts, word: spokenWord(text) }
+  })
   let phraseStart = 0
   let sentenceStart = 0
-  return words.map(({ text, parts, stressed, tone, word }, i) => {
+  return words.map((token, i) => {
+    const { text, parts, word } = token
     const terminal = /[.!?]$/.test(text)
-    const comma = /[,;:]$/.test(text)
+    const comma = /[,;:][”’"')]*$/.test(text)
     const question = /\?[!]*$/.test(text)
     const wh = /^(what|where|when|why|who|how|which)$/.test(words[sentenceStart].word)
     const rising = question && !wh
-    const light = lightWords.has(word) && !stressed
     // CMU vowels: 1 = primary stress, 2 = secondary, 0 = unstressed.
-    const pattern = Object.hasOwn(stresses, word) ? stresses[word] : '1'
+    const syllables = directions(token, stresses)
     const position = i - phraseStart
-    const notes = Array.from(pattern, (stress, j) => {
-      const last = j === pattern.length - 1
-      const pause = last ? (terminal ? 380 : comma ? 85 : 0) : 0
-      if (tone === '~') return { pitch: -3, bend: -5, duration: 310, gain: .072, delay: 360 + pause }
-      if (tone === '^' && last) return { pitch: 5, bend: 5, duration: 170, gain: .085, delay: 206 + pause }
+    const notes = syllables.map(({ stress, last, tone, stressed }, j) => {
+      const light = lightWords.has(word) && !stressed
+      const pause = last ? (terminal ? 380 : comma ? 280 : 0) : 0
       const accent = !light && stress === '1'
       // Start each phrase high, then step down toward its closing cadence.
       const register = 2.5 - Math.min(position * .55, 5)
       const lift = stressed ? 5 : accent ? 3.5 : stress === '2' && !light ? 1 : -2
       // Let a final accented syllable peak before the pitch falls (com-PACT).
-      const pitch = register + lift + (last && terminal && !rising && !accent ? -2 : 0)
+      let pitch = register + lift + (last && terminal && !rising && !accent ? -2 : 0)
       // Pick up into a stressed syllable, then release into its weaker tail.
-      let bend = pattern[j + 1] === '1' ? 4 : accent ? -2 : 1
+      let bend = syllables[j + 1]?.stress === '1' ? 4 : accent ? -2 : 1
       if (accent && last && !terminal && !comma) bend = position === 0 ? 3 : -3
       if (last && comma) bend = 3
       if (last && terminal) bend = rising ? 7 : text.endsWith('...') ? 2 : -5
+      // Pitch edits leave the syllable's rhythm and volume alone.
+      if (tone) {
+        [pitch, bend] = {
+          '~~': [-6, -7], '~': [-3, -5], '=': [2, 0], '^': [5, 5], '^^': [8, 7],
+        }[tone]
+      }
       const duration = stressed ? 220 : (accent ? 100 : light ? 62 : 74) + (last && terminal ? 32 : 0)
       const gain = stressed ? .105 : accent ? .078 : light ? .046 : .058
       const gap = last ? (stressed ? 320 : 36) + pause : 15
-      return { pitch, bend, duration, gain, delay: duration + gap }
+      return { pitch, bend, duration, gain, stressed, delay: duration + gap }
     })
     if (terminal || comma) phraseStart = i + 1
     if (terminal) sentenceStart = i + 1
-    return { parts, stressed, notes }
+    return { parts, stressed: notes.some(note => note.stressed), notes }
   })
 }
 
-export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Stresses) {
+export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Stresses, onNote?: (index: number) => void) {
   let line = bubble.textContent!
   let timer: number
   let waiting: { word: HTMLElement, beat: ReturnType<typeof speechBeats>[number] }[] = []
@@ -85,6 +113,7 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
 
   function stop() {
     clearTimeout(timer)
+    onNote?.(-1)
     for (const { word } of waiting) word.style.opacity = ''
     waiting = []
   }
@@ -110,19 +139,25 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
       }
       if (element.matches('.bubble')) fitBubble(element)
     }
+    let noteIndex = 0
     function next() {
       const nextWord = waiting.shift()
       if (!nextWord) return
       const { word, beat } = nextWord
       word.style.opacity = ''
-      if (beat.stressed) word.classList.add('pulse')
       // Share one timer with the reveal so interruptions cancel the remaining syllables too.
       let index = 0
       function burble() {
         const note = beat.notes[index++]
+        onNote?.(noteIndex++)
+        if (note.stressed) {
+          word.classList.add('pulse')
+          for (const animation of word.getAnimations()) animation.currentTime = 0
+        }
         chirp(note)
         if (index < beat.notes.length) timer = window.setTimeout(burble, note.delay)
         else if (waiting.length) timer = window.setTimeout(next, note.delay)
+        else if (onNote) timer = window.setTimeout(() => onNote(-1), note.duration)
       }
       burble()
     }
