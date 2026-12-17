@@ -4,7 +4,7 @@ import { spokenWord } from './dialogue'
 const lightWords = new Set("a an the at in on of for to and or but that it it's i i'm me my we you you're your are were".split(' '))
 type Stresses = Record<string, string>
 
-// **Phrases** stress each beat. ~Word~ is a low downbeat. `Code` changes the lettering.
+// **Phrases** stress each beat. ~Word~ falls, ^word^ rises. `Code` changes the lettering.
 // Keep punctuation attached to its word so it adds a pause, not another chirp.
 export function speechBeats(line: string, stresses: Stresses) {
   let emphasis = false
@@ -15,15 +15,15 @@ export function speechBeats(line: string, stresses: Stresses) {
       if (emphasis) stressed = true
       return ''
     })
-    const low = /^~[^~]+~/.test(plain)
-    const parts = plain.replace(/^~([^~]+)~/, '$1').split(/`([^`]+)`/)
+    const tone = plain.match(/^([~^])([^~^]+)\1/)
+    const parts = (tone ? plain.replace(tone[0], tone[2]) : plain).split(/`([^`]+)`/)
     const text = parts.join('')
-    return { text, parts, stressed, low, word: spokenWord(text) }
+    return { text, parts, stressed, tone: tone?.[1], word: spokenWord(text) }
   })
 
   let phraseStart = 0
   let sentenceStart = 0
-  return words.map(({ text, parts, stressed, low, word }, i) => {
+  return words.map(({ text, parts, stressed, tone, word }, i) => {
     const terminal = /[.!?]$/.test(text)
     const comma = /[,;:]$/.test(text)
     const question = /\?[!]*$/.test(text)
@@ -36,7 +36,8 @@ export function speechBeats(line: string, stresses: Stresses) {
     const notes = Array.from(pattern, (stress, j) => {
       const last = j === pattern.length - 1
       const pause = last ? (terminal ? 380 : comma ? 85 : 0) : 0
-      if (low) return { pitch: -3, bend: -5, duration: 310, gain: .072, delay: 360 + pause }
+      if (tone === '~') return { pitch: -3, bend: -5, duration: 310, gain: .072, delay: 360 + pause }
+      if (tone === '^' && last) return { pitch: 5, bend: 5, duration: 170, gain: .085, delay: 206 + pause }
       const accent = !light && stress === '1'
       // Start each phrase high, then step down toward its closing cadence.
       const register = 2.5 - Math.min(position * .55, 5)

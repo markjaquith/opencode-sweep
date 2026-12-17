@@ -1,7 +1,7 @@
 export const lines = {
   overwhelmed: 'Oh my gosh. **SO MUCH TEXT**. But I need the context, and I’m not ready to compact.',
   thinking: '~Hmm~...',
-  relieved: 'Ahhh. It’s all there. I just don’t have to look at it.',
+  relieved: 'Ahhh. It’s all ^there^. I just don’t have to ^look^ at it.',
   handoff: 'Your turn! Type `/sweep` to fold that last exchange into the card.',
   folded: 'All tucked away. Try `/unsweep` or `/sweep` to bring it back.',
   expanded: 'Your turn! Type `/sweep` to fold the conversation.',
