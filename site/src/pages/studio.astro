@@ -72,6 +72,8 @@ import { stressesFor } from '../pronunciation'
     </div>
     <textarea id="fallback" aria-label="JSON to copy" readonly hidden></textarea>
     <script>
+      import { watchMotion } from '../visibility'
+      watchMotion()
       const desktop = matchMedia('(min-width: 901px)')
       function loadStudio() {
         if (desktop.matches) void import('../studio/studio')

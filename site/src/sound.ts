@@ -1,42 +1,98 @@
 let context: AudioContext | undefined
 let muted = false
+let idleTimer: number
+const active = new Set<AudioBufferSourceNode>()
 
-export function setupSound(button: HTMLElement) {
-  if (!window.AudioContext) {
-    button.hidden = true
-    return
+function suspend() {
+  clearTimeout(idleTimer)
+  // Never replay the tail of a sound when the tab becomes active again.
+  for (const source of active) {
+    source.stop()
+    source.disconnect()
   }
+  active.clear()
+  if (context && context.state !== 'closed') void context.suspend().catch(() => {})
+}
+
+function armIdleTimer() {
+  clearTimeout(idleTimer)
+  idleTimer = window.setTimeout(suspend, 10_000)
+}
+
+export function setupSound(cancelPending: () => void) {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.sound')
   function update() {
-    button.classList.toggle('audible', !muted)
-    button.title = muted ? 'Unmute demo' : 'Mute demo'
-    button.setAttribute('aria-label', button.title)
+    for (const button of buttons) {
+      button.classList.toggle('audible', !muted)
+      button.title = muted ? 'Unmute demo' : 'Mute demo'
+      button.setAttribute('aria-label', button.title)
+    }
   }
-  update()
-  button.onclick = () => {
+  function toggle() {
     muted = !muted
-    if (!muted) enableSound()
+    cancelPending()
+    if (muted) suspend()
+    else enableSound()
     update()
+  }
+  for (const button of buttons) {
+    button.hidden = !window.AudioContext
+    button.onclick = toggle
   }
 }
 
 export function enableSound() {
-  if (muted || !window.AudioContext) return
-  context ??= new AudioContext()
-  if (context.state === 'suspended') void context.resume()
+  if (muted || document.hidden || !window.AudioContext) return
+  if (!context) {
+    context = new AudioContext({ latencyHint: 'interactive' })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) suspend()
+    })
+  }
+  if (context.state !== 'running') void context.resume().catch(() => {})
+  armIdleTimer()
 }
 
-export function playSound(seconds: number, sample: (t: number) => number) {
-  if (!context && navigator.userActivation?.isActive) enableSound()
-  if (muted || !context || document.hidden) return
+// Convert the demo's visual deadline to the audio clock, including device buffering.
+function outputDelay(audio: AudioContext) {
+  // WebKit timestamps can track the render quantum even with buffered output.
+  if (audio.outputLatency > 0) return (audio.baseLatency || 0) + audio.outputLatency
+  const stamp = audio.getOutputTimestamp?.()
+  if (stamp?.performanceTime && stamp.contextTime) {
+    const elapsed = (performance.now() - stamp.performanceTime) / 1000
+    const delay = audio.currentTime - stamp.contextTime - elapsed
+    if (delay > -.01 && delay < .5) return Math.max(0, delay)
+  }
+  return (audio.baseLatency || 0) + .025
+}
+
+export function typingLookahead() {
+  return 100 + (context ? Math.min(500, 1000 * outputDelay(context)) : 0)
+}
+
+export function playSound(seconds: number, sample: (t: number, rate: number) => number, deadline?: number) {
+  if (muted || document.hidden) return
+  if (!context && !navigator.userActivation?.isActive) return
+  enableSound()
+  if (!context) return
+  // If Safari requires another gesture, don't queue a whole speech for later.
   if (context.state !== 'running' && !navigator.userActivation?.isActive) return
   const rate = context.sampleRate
   const buffer = context.createBuffer(1, Math.ceil(rate * seconds), rate)
   const samples = buffer.getChannelData(0)
-  for (let i = 0; i < samples.length; i++) samples[i] = sample(i / rate)
+  for (let i = 0; i < samples.length; i++) samples[i] = sample(i / rate, rate)
   const source = context.createBufferSource()
   source.buffer = buffer
   source.connect(context.destination)
-  source.start()
+  active.add(source)
+  source.onended = () => {
+    source.disconnect()
+    active.delete(source)
+    if (!active.size && !muted && !document.hidden) armIdleTimer()
+  }
+  const lead = deadline === undefined ? 0 : (deadline - performance.now()) / 1000 - outputDelay(context)
+  source.start(context.currentTime + Math.max(0, lead))
+  return source
 }
 
 type Note = { pitch: number, bend: number, duration: number, gain: number }
@@ -55,12 +111,25 @@ export function chirp({ pitch, bend, duration, gain }: Note) {
 }
 
 export function copyChime() {
-  if (context?.state !== 'running') return
+  if (!context || muted) return
   function bell(t: number, hz: number) {
     if (t < 0) return 0
     return .085 * Math.sin(2 * Math.PI * hz * t) * Math.min(1, t / .006) * Math.exp(-19 * t)
   }
   playSound(.4, t => bell(t, 659) + bell(t - .09, 988))
+}
+
+export function miss() {
+  // A glove cutting through air: a quick rush with a falling pitch, no impact.
+  let low = 0, high = 0
+  playSound(.23, (t, rate) => {
+    const u = t / .23
+    const cutoff = 2 * Math.PI * (2800 - 2250 * u) / rate
+    high += (Math.random() * 2 - 1 - high) * (1 - Math.exp(-cutoff))
+    low += (high - low) * (1 - Math.exp(-.4 * cutoff))
+    const whistle = Math.sin(2 * Math.PI * t * (640 - 230 * u))
+    return (.32 * (high - low) + .025 * whistle) * Math.sin(Math.PI * u) ** 2
+  })
 }
 
 let hit = 0

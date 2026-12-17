@@ -1,4 +1,4 @@
-import { punch } from './sound'
+import { miss, punch } from './sound'
 import type { setupSpeech } from './speech'
 
 export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSpeech>, reactions: {
@@ -77,17 +77,22 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
   let pokes: number[] = []
   let hasDodged = false
   let frame = 0
-  let dodgeTimer: number
+  let reactionTimer: number
+  let recoil: Animation | undefined
+  let prankPending = false
   function relax() {
     if (!editor.hidden) return
     const dodged = activity === 'dodging'
     act('idle')
-    if (dodged) speech.resume()
+    if (dodged) speech.resume(true)
   }
   function reset(resume = true) {
     const interrupted = !editor.hidden || activity === 'dodging'
     cancelAnimationFrame(frame)
-    clearTimeout(dodgeTimer)
+    clearTimeout(reactionTimer)
+    recoil?.cancel()
+    prankPending = false
+    home.classList.remove('hit')
     hasDodged = false
     pokes = []
     home.classList.remove('gloved')
@@ -115,7 +120,7 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
   home.onpointerenter = home.onpointermove = home.onpointerdown = positionGlove
   home.onpointerleave = home.onpointercancel = () => {
     home.classList.remove('gloved')
-    relax()
+    if (activity !== 'dodging') relax()
   }
   home.onblur = relax
   document.addEventListener('pointermove', event => {
@@ -138,24 +143,43 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
     hasDodged = true
   }
 
-  home.onclick = event => {
-    if (!ready()) return
-    punch()
-    if (!hasDodged) {
-      dodge()
-      if (!event.detail || !home.classList.contains('gloved')) {
-        dodgeTimer = window.setTimeout(() => {
-          if (activity === 'dodging') relax()
-        }, 850)
-      }
-    }
+  home.onclick = () => {
+    if (!ready() || prankPending) return
     const now = performance.now()
     pokes = pokes.filter(t => now - t < 1500)
     pokes.push(now)
-    if (pokes.length < 4) return
-    pokes = []
-    if (bullies) reactions.onRepeatPokes()
-    else prank()
+    clearTimeout(reactionTimer)
+    if (!hasDodged) {
+      miss()
+      dodge()
+      reactionTimer = window.setTimeout(() => {
+        if (activity === 'dodging') relax()
+      }, 650)
+      return
+    }
+    if (activity === 'dodging') relax()
+    punch()
+    home.classList.add('hit')
+    recoil?.cancel()
+    if (motion.matches) {
+      const side = pokes.length % 2 ? -1 : 1
+      recoil = face.animate([
+        { rotate: '0deg', scale: '1' },
+        { rotate: `${side * 12}deg`, scale: '1.08 .84', offset: .18 },
+        { rotate: `${side * -5}deg`, scale: '.97 1.04', offset: .62 },
+        { rotate: '0deg', scale: '1' },
+      ], { duration: 185, easing: 'ease-out' })
+    }
+    // Give the last hit time to register before flying away.
+    prankPending = pokes.length >= 4
+    reactionTimer = window.setTimeout(() => {
+      home.classList.remove('hit')
+      if (!prankPending) return
+      prankPending = false
+      pokes = []
+      if (bullies) reactions.onRepeatPokes()
+      else void prank()
+    }, 190)
   }
 
   // Work in document coordinates so the trip stays attached to the page while scrolling.

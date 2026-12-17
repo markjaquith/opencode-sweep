@@ -182,9 +182,9 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
     away = true
     stop()
   }
-  function resume() {
+  function resume(instant = false) {
     away = false
-    say(line)
+    say(line, instant)
   }
   return { say, speak, reset, leave, resume }
 }

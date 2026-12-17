@@ -3,6 +3,7 @@ import '@fontsource-variable/space-grotesk'
 import '@fontsource-variable/jetbrains-mono'
 import '../style.css'
 import Demo from '../Demo.astro'
+import SoundButton from '../SoundButton.astro'
 
 const repo = 'https://github.com/markjaquith/opencode-sweep'
 const title = 'Sweep for OpenCode — Clear your convo. Keep your context.'
@@ -77,6 +78,7 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
       <a href="https://www.npmjs.com/package/opencode-sweep">npm</a>
       <a href={`${repo}/blob/main/LICENSE`}>MIT license</a>
     </footer>
+    <SoundButton id="site-sound" />
     <script>
       import { copyChime } from '../sound'
       const command = document.querySelector('#command')!
@@ -84,6 +86,7 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
       const copy = document.querySelector('#copy')!
       let timer: number
       copy.addEventListener('click', async () => {
+        copyChime()
         try {
           await navigator.clipboard.writeText(command.textContent!)
         } catch {
@@ -94,7 +97,6 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
         }
         confirmCopy('Copied!', true)
         copy.dispatchEvent(new Event('copied'))
-        copyChime()
       })
       function confirmCopy(message: string, success: boolean) {
         copy.classList.toggle('copied', success)

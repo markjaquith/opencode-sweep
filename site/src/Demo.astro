@@ -2,6 +2,7 @@
 import { stressesFor } from './pronunciation'
 import { lines } from './dialogue'
 import Bristol from './Bristol.astro'
+import SoundButton from './SoundButton.astro'
 
 const stresses = stressesFor(Object.values(lines).join(' '))
 
@@ -117,13 +118,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     <div class="bar" inert>
       <span class="dots" aria-hidden="true"></span>
       <strong>opencode</strong>
-      <button id="sound" aria-label="Mute demo" title="Mute demo">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
-          <path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
-          <path class="silent" d="m16 9 6 6m0-6-6 6"/>
-        </svg>
-      </button>
+      <SoundButton id="sound" />
       <button id="play" aria-label="Pause demo">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path class="pause-icon" d="M6 5h4v14H6zM14 5h4v14h-4z" />
@@ -248,6 +243,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
   import { setupSpeech } from './speech'
   import { enableSound, setupSound } from './sound'
   import { setupTyping } from './typing'
+  import { watchMotion } from './visibility'
   import { afterFold, createStory, firstKey, glide, scenes, scrollDuration, type Chapter } from './scenes'
   const get = (selector: string) => document.querySelector<HTMLElement>(selector)!
   const demo = get('figure')
@@ -349,8 +345,8 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     if (cue.line !== currentLine || companion.classList.contains('deadpan')) say(cue.line, instant)
   }
 
-  function render(seeking = false, silent = false) {
-    typing.render(time, seeking)
+  function render(seeking = false, silent = false, now = performance.now()) {
+    typing.render(time, seeking, now)
     if (time >= story.times.folded && (seeking || story.transcript === 'open')) remember('/sweep')
     const previous = story.scene
     const before = story.transcript
@@ -374,13 +370,14 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     // The first frame's timestamp can predate start() within the same paint.
     time += Math.max(0, Math.min(now - last, 100))
     last = now
-    render()
+    render(false, false, now)
     if (time >= story.times.handoff) pause()
     else frame = requestAnimationFrame(tick)
   }
 
   function pause() {
     cancelAnimationFrame(frame)
+    typing.cancelPending()
     running = false
     demo.classList.add('paused')
     const finished = scenes[story.scene].action === 'interactive'
@@ -427,7 +424,8 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
 
   play.onclick = () => running ? pause() : start(time >= story.times.handoff ? 'scrolling' : undefined)
   get('#replay').onclick = () => start('scrolling')
-  setupSound(get('#sound'))
+  setupSound(typing.cancelPending)
+  watchMotion()
   history.onwheel = history.ontouchmove = history.onkeydown = () => { if (running) pause() }
   function command(sweep: boolean, instant = false) {
     story.command(sweep)

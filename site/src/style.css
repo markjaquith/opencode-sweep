@@ -86,8 +86,16 @@ figure:before { content: ''; position: absolute; inset: -6% -5% 10% -5%; z-index
 .dots { width: 11px; height: 11px; background: #ff897e; border-radius: 50%; box-shadow: 18px 0 #ffda69, 36px 0 #9ee1a4; margin-right: auto }
 .bar button { width: 34px; height: 34px; font-size: 18px }
 .bar button:hover { color: white; background: #ffffff15; border-radius: 5px }
-#play, #sound { display: grid; place-items: center }
-#sound:not(.audible) .waves, #sound.audible .silent { display: none }
+#play, .sound:not([hidden]) { display: grid; place-items: center }
+.sound:not(.audible) .waves, .sound.audible .silent { display: none }
+#site-sound {
+  position: fixed; z-index: 6;
+  bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right));
+  width: 44px; height: 44px; border: 2px solid; border-radius: 12px;
+  background: #fffaf0; box-shadow: 3px 3px var(--ink);
+}
+#site-sound:not(.audible) { background: #e8defe }
+#site-sound:active { translate: 2px 2px; box-shadow: 1px 1px var(--ink) }
 .play-icon, .paused .pause-icon { display: none }
 .paused .play-icon { display: inline }
 #replay { font: 23px sans-serif }
@@ -134,13 +142,18 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
     background: url('/boxing-glove.svg') center / contain no-repeat;
     transform: translate(var(--glove-x), var(--glove-y));
   }
+  /* Pull the glove below the eyes while the expression is visible. */
+  .finished #bristol.gloved.hit::after { top: max(-16px, 78% - var(--glove-y)) }
+  @media (prefers-reduced-motion: reduce) {
+    .finished #bristol.gloved.dodging::after { top: max(-16px, 78% - var(--glove-y)) }
+  }
 }
 .face { display: block; width: 100%; transform: rotate(-6deg) }
 .blink, .glance { opacity: 0; pointer-events: none }
 #bristol:is(.looking, .dodging) .glance, .deadpan .glance { display: none }
-.dizzy { animation: wobble .55s steps(3) infinite alternate }
+[data-face="dizzy"] .dizzy { animation: wobble .55s steps(3) infinite alternate }
 @keyframes wobble { to { transform: translateY(1.5px) } }
-.paused .dizzy, .paused .cursor { animation-play-state: paused }
+.paused .dizzy, .paused .cursor { animation: none }
 .face :is(.happy, .watching, .dizzy, .surprised), .face #neutral, .face #angry { display: none }
 [data-face="happy"] .face .happy,
 [data-face="watching"] .face .watching,
@@ -208,10 +221,12 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
   content: ''; position: absolute; left: -16px; top: 50%; translate: 0 -50%;
   width: 19px; height: 24px; background: url('/bubble-tail.svg') no-repeat;
 }
-.finished #bristol:is(.looking, .dodging) .happy { display: none }
-.finished .looking .watching, .finished .dodging #neutral { display: block }
+.finished #bristol.looking .happy, .face :is(.smirk, .ouch) { display: none }
+.finished .looking .watching { display: block }
+#bristol:is(.dodging, .hit) .face > :not(#headphones, defs, .smirk, .ouch) { display: none }
+#bristol.dodging .face > .smirk, #bristol.hit .face > .ouch { display: block }
 .finished .face { transition: translate .24s ease-out }
-.finished .dodging .face { translate: -58% 24%; transform: rotate(-15deg) }
+.finished .dodging .face { translate: -58% 24%; transform: rotate(-15deg); transition: translate .11s cubic-bezier(.2,.9,.3,1.25) }
 #thought { transition: opacity .16s ease-out }
 .speech-emphasis { display: inline-block }
 @media (prefers-reduced-motion: no-preference) {
@@ -229,7 +244,7 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 .away #bristol, .away #thought { visibility: hidden }
 @media (prefers-reduced-motion: no-preference) {
   #start-demo > svg, .finished #bristol:not(.dodging) .face { animation: breathe 3.8s ease-in-out infinite alternate }
-  .preview .blink, .finished .companion:not(.deadpan) #bristol:not(.looking, .dodging) .blink,
+  .preview #start-demo .blink, .finished .companion:not(.deadpan) #bristol:not(.looking, .dodging) .blink,
   .install + .companion:not(.deadpan) #bristol:not(.looking, .dodging) .blink { animation: blink-eyes 20s steps(1) infinite }
   @keyframes blink-eyes {
     0%, 19.6%, 46.6%, 48%, 67.6%, 94.6% { opacity: 0 }
@@ -256,7 +271,7 @@ aside { display: grid; grid-template-columns: repeat(3,1fr); gap: 34px 6%; paddi
 #usage::before, #usage::after { content: ''; flex: 1; height: 2px; background: currentColor }
 aside code { background: #e8defe; padding: 3px 6px; border-radius: 4px }
 aside p { font-size: 17px; font-weight: 450; margin-bottom: 0 }
-footer { padding: 24px 0 36px; gap: 22px; border-top: 1px solid #201d2733; font-size: 14px; flex-wrap: wrap }
+footer { padding: 24px max(0px, 72px - 5vw) 36px 0; gap: 22px; border-top: 1px solid #201d2733; font-size: 14px; flex-wrap: wrap }
 footer span { margin-right: auto }
 @media (max-width: 900px), (pointer: coarse) {
   :root { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
@@ -298,7 +313,7 @@ footer span { margin-right: auto }
   .try-it svg { width: min(45vw, 200px) }
   .keystrokes { left: 6px; font-size: min(4.7vw, 18px) }
   aside { gap: 28px }
-  footer { gap: 12px; padding: 14px 0 max(24px, env(safe-area-inset-bottom)) }
+  footer { gap: 12px; padding: 14px 0 calc(68px + env(safe-area-inset-bottom)) }
   footer a { display: inline-flex; align-items: center; min-height: 44px }
 }
 @media (max-width: 550px) {
@@ -349,8 +364,14 @@ footer span { margin-right: auto }
   #alarm p { margin: 8px 0; font-size: 13px }
   #chill { padding: 10px 16px }
 }
+:is(.page-hidden, .offscreen, .away, body:has(dialog[open]) main)
+  :is(.tag em, #start-demo > svg, #start-demo span, figcaption, .face, .blink, .dizzy, .cursor, .try-it svg),
+.offscreen:is(#start-demo > svg, #start-demo span, figcaption, .cursor, .try-it svg) {
+  animation-play-state: paused !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  .dizzy, .cursor { animation: none }
+  .finished #bristol.dodging .face { translate: none; transform: rotate(-6deg); transition: none }
+  [data-face="dizzy"] .dizzy, .cursor { animation: none }
   .finished .face, #thought { transition: none }
 }
 @media (max-width: 450px) {
