@@ -121,7 +121,30 @@ test('idle audio sleeps, copy chimes before clipboard completion, and hidden tab
   await expect(root).toHaveAttribute('data-clipboard', 'silent')
 })
 
-test('full playback, handoff, scare, four punches, graffiti, install and replay', async ({ page, hasTouch }) => {
+test('speech and impact visuals account for buffered audio', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => .18 })
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const root = document.documentElement
+      const duration = Math.round(this.buffer!.duration * 1000)
+      if (duration === 260) root.dataset.punch = String(performance.now())
+      else root.dataset.voice ??= String(performance.now())
+      start.apply(this, args)
+    }
+  })
+  await page.click('#start-demo')
+  await page.waitForSelector('#thought span:first-child:not([style*="opacity: 0"])')
+  expect(await page.evaluate(() => performance.now() - Number(document.documentElement.dataset.voice))).toBeGreaterThan(140)
+  await page.waitForSelector('figure[data-scene=handoff]', { timeout: 40000 })
+  await page.click('#bristol')
+  await page.click('#bristol')
+  await page.waitForSelector('#bristol.hit')
+  expect(await page.evaluate(() => performance.now() - Number(document.documentElement.dataset.punch))).toBeGreaterThan(140)
+})
+
+test('full playback, handoff, scare, dodge, three spaced hits, graffiti, install and replay', async ({ page, hasTouch }) => {
   const hit = (selector: string) => hasTouch ? page.tap(selector) : page.click(selector)
   await page.goto('/')
   await expect(page.locator('#scene-menu')).toHaveCount(0)
@@ -172,11 +195,17 @@ test('full playback, handoff, scare, four punches, graffiti, install and replay'
   await expect(page.locator('#bristol .ouch')).toBeHidden()
   if (!hasTouch) await expect(page.locator('#bristol')).toHaveClass(/gloved/)
   await hit('#bristol')
-  await expect(page.locator('#bristol .ouch')).toBeVisible()
+  await page.waitForSelector('#bristol .ouch')
   await expect(page.locator('#bristol .smirk')).toBeHidden()
   await expect(page.locator('#bristol .ouch')).toBeHidden()
-  for (let i = 0; i < 2; i++) await hit('#bristol')
   const editor = page.locator('#editor')
+  await hit('#bristol')
+  await page.waitForSelector('#bristol .ouch')
+  await expect(page.locator('#bristol .ouch')).toBeHidden()
+  await expect(editor).toBeHidden()
+  // Wait beyond the former 1.5s combo window before the third landed punch.
+  await page.waitForTimeout(1600)
+  await hit('#bristol')
   for (const phase of ['erasing', 'writing', 'talking', 'smiling', 'returning']) {
     await expect(page.locator('.companion')).toHaveAttribute('data-activity', phase, { timeout: 6500 })
     if (phase === 'talking') await expect(editor.locator('.bubble')).toBeInViewport()

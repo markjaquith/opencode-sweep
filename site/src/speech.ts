@@ -1,4 +1,4 @@
-import { chirp } from './sound'
+import { chirp, visualDelay } from './sound'
 import { spokenWord } from './dialogue'
 
 const lightWords = new Set("a an the at in on of for to and or but that it it's i i'm me my we you you're your are were".split(' '))
@@ -91,6 +91,7 @@ export function speechBeats(line: string, stresses: Stresses) {
 export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Stresses, onNote?: (index: number) => void) {
   let line = bubble.textContent!
   let timer: number
+  const reveals = new Set<number>()
   let waiting: { word: HTMLElement, beat: ReturnType<typeof speechBeats>[number] }[] = []
   let away = false
 
@@ -113,6 +114,8 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
 
   function stop() {
     clearTimeout(timer)
+    for (const id of reveals) clearTimeout(id)
+    reveals.clear()
     onNote?.(-1)
     for (const { word } of waiting) word.style.opacity = ''
     waiting = []
@@ -139,25 +142,35 @@ export function setupSpeech(bubble: HTMLElement, reduced: boolean, stresses: Str
       }
       if (element.matches('.bubble')) fitBubble(element)
     }
-    let noteIndex = 0
+    let noteIndex = 0, wordIndex = 0
     function next() {
-      const nextWord = waiting.shift()
+      const nextWord = waiting[wordIndex++]
       if (!nextWord) return
       const { word, beat } = nextWord
-      word.style.opacity = ''
-      // Share one timer with the reveal so interruptions cancel the remaining syllables too.
       let index = 0
       function burble() {
         const note = beat.notes[index++]
-        onNote?.(noteIndex++)
-        if (note.stressed) {
-          word.classList.add('pulse')
-          for (const animation of word.getAnimations()) animation.currentTime = 0
+        const current = noteIndex++
+        const delay = visualDelay(chirp(note), note.duration * .2)
+        function reveal() {
+          word.style.opacity = ''
+          onNote?.(current)
+          if (note.stressed) {
+            word.classList.add('pulse')
+            for (const animation of word.getAnimations()) animation.currentTime = 0
+          }
         }
-        chirp(note)
+        // Keep audio cadence independent of speaker latency, even for short syllables.
+        if (delay) {
+          const id = window.setTimeout(() => {
+            reveals.delete(id)
+            reveal()
+          }, delay)
+          reveals.add(id)
+        } else reveal()
         if (index < beat.notes.length) timer = window.setTimeout(burble, note.delay)
-        else if (waiting.length) timer = window.setTimeout(next, note.delay)
-        else if (onNote) timer = window.setTimeout(() => onNote(-1), note.duration)
+        else if (wordIndex < waiting.length) timer = window.setTimeout(next, note.delay)
+        else if (onNote) timer = window.setTimeout(() => onNote(-1), delay + note.duration)
       }
       burble()
     }

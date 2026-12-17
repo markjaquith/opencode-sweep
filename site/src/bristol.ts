@@ -1,4 +1,4 @@
-import { miss, punch } from './sound'
+import { miss, punch, visualDelay } from './sound'
 import type { setupSpeech } from './speech'
 
 export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSpeech>, reactions: {
@@ -74,10 +74,12 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
     initialHome.append(caption)
   }
 
-  let pokes: number[] = []
+  let landed = 0
+  let repeatPokes: number[] = []
   let hasDodged = false
   let frame = 0
   let reactionTimer: number
+  const impacts = new Set<number>()
   let recoil: Animation | undefined
   let prankPending = false
   function relax() {
@@ -90,11 +92,15 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
     const interrupted = !editor.hidden || activity === 'dodging'
     cancelAnimationFrame(frame)
     clearTimeout(reactionTimer)
+    for (const id of impacts) clearTimeout(id)
+    impacts.clear()
+    home.classList.remove('swing')
     recoil?.cancel()
     prankPending = false
     home.classList.remove('hit')
     hasDodged = false
-    pokes = []
+    landed = 0
+    repeatPokes = []
     home.classList.remove('gloved')
     act('idle')
     bullies = false
@@ -143,11 +149,22 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
     hasDodged = true
   }
 
+  function impact(side: number) {
+    home.classList.remove('swing')
+    home.classList.add('hit')
+    recoil?.cancel()
+    if (motion.matches) {
+      recoil = face.animate([
+        { rotate: '0deg', scale: '1' },
+        { rotate: `${side * 12}deg`, scale: '1.08 .84', offset: .18 },
+        { rotate: `${side * -5}deg`, scale: '.97 1.04', offset: .62 },
+        { rotate: '0deg', scale: '1' },
+      ], { duration: 185, easing: 'ease-out' })
+    }
+  }
+
   home.onclick = () => {
     if (!ready() || prankPending) return
-    const now = performance.now()
-    pokes = pokes.filter(t => now - t < 1500)
-    pokes.push(now)
     clearTimeout(reactionTimer)
     if (!hasDodged) {
       miss()
@@ -157,29 +174,36 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
       }, 650)
       return
     }
+    const delay = visualDelay(punch())
     if (activity === 'dodging') relax()
-    punch()
-    home.classList.add('hit')
-    recoil?.cancel()
-    if (motion.matches) {
-      const side = pokes.length % 2 ? -1 : 1
-      recoil = face.animate([
-        { rotate: '0deg', scale: '1' },
-        { rotate: `${side * 12}deg`, scale: '1.08 .84', offset: .18 },
-        { rotate: `${side * -5}deg`, scale: '.97 1.04', offset: .62 },
-        { rotate: '0deg', scale: '1' },
-      ], { duration: 185, easing: 'ease-out' })
-    }
+    const side = ++landed % 2 ? 1 : -1
+    if (delay) {
+      home.classList.add('swing')
+      const id = window.setTimeout(() => {
+        impacts.delete(id)
+        impact(side)
+      }, delay)
+      impacts.add(id)
+    } else impact(side)
     // Give the last hit time to register before flying away.
-    prankPending = pokes.length >= 4
+    if (bullies) {
+      // Only the follow-up “This is fine” reaction needs rapid hits.
+      const now = performance.now()
+      repeatPokes = repeatPokes.filter(t => now - t < 1500)
+      repeatPokes.push(now)
+      prankPending = repeatPokes.length >= 4
+    } else {
+      prankPending = landed === 3
+    }
     reactionTimer = window.setTimeout(() => {
       home.classList.remove('hit')
       if (!prankPending) return
       prankPending = false
-      pokes = []
+      landed = 0
+      repeatPokes = []
       if (bullies) reactions.onRepeatPokes()
       else void prank()
-    }, 190)
+    }, delay + 190)
   }
 
   // Work in document coordinates so the trip stays attached to the page while scrolling.

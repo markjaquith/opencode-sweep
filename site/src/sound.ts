@@ -70,6 +70,12 @@ export function typingLookahead() {
   return 100 + (context ? Math.min(500, 1000 * outputDelay(context)) : 0)
 }
 
+// For unscripted sounds we can't start early. Paint just before audible onset.
+export function visualDelay(source: AudioBufferSourceNode | undefined, attack = 0) {
+  if (!source || !context) return 0
+  return Math.max(0, Math.min(500, outputDelay(context) * 1000) + attack - 16)
+}
+
 export function playSound(seconds: number, sample: (t: number, rate: number) => number, deadline?: number) {
   if (muted || document.hidden) return
   if (!context && !navigator.userActivation?.isActive) return
@@ -102,7 +108,7 @@ export function chirp({ pitch, bend, duration, gain }: Note) {
   const hz = (semitones: number) => 440 * 2 ** ((2 + (semitones - 2) * .8) / 12)
   const start = hz(pitch)
   const end = hz(pitch + bend)
-  playSound(duration / 1000, t => {
+  return playSound(duration / 1000, t => {
     const u = t * 1000 / duration
     const phase = 2 * Math.PI * t * (start + (end - start) * u / 2)
     const vowel = Math.sin(phase) + .3 * Math.sin(2 * phase) + .12 * Math.sin(3 * phase)
@@ -135,7 +141,7 @@ export function miss() {
 let hit = 0
 export function punch() {
   const pitch = [82, 76, 88][hit++ % 3]
-  playSound(.26, t => {
+  return playSound(.26, t => {
     // A padded impact: round off the attack and damp the upper tones first.
     const phase = 2 * Math.PI * (pitch * t + 1.1 * (1 - Math.exp(-56 * t)))
     const body = Math.sin(phase) + .42 * Math.sin(2.15 * phase) * Math.exp(-24 * t)
