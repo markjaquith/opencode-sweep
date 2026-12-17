@@ -87,7 +87,7 @@ export function createStory(sent: number[]) {
     get transcript() { return transcript },
     get messageCount() { return messageCount },
     advance(time: number) {
-      scene = chapters.find(key => time >= times[key]) ?? 'overwhelmed'
+      scene = chapters.find(key => time >= times[key]) ?? 'scrolling'
       messageCount = messages.reduce((n, at) => time >= at ? n + 1 : n, 0)
       transcript = time < times.folded ? 'open' : messageCount ? 'partial' : 'closed'
     },

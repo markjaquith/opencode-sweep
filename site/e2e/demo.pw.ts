@@ -19,6 +19,8 @@ test('full playback, handoff, scare, four punches, graffiti, install and replay'
   await page.goto('/')
   await expect(page.locator('#scene-menu')).toHaveCount(0)
   const demo = page.locator('figure')
+  const shortcuts = page.locator('.shortcuts')
+  await expect(shortcuts).toBeHidden()
   await page.evaluate(() => {
     const figure = document.querySelector('figure')!
     new MutationObserver(() => {
@@ -26,17 +28,20 @@ test('full playback, handoff, scare, four punches, graffiti, install and replay'
     }).observe(figure, { attributes: true, attributeFilter: ['data-scene'] })
   })
   await hit('#start-demo')
+  await expect(shortcuts).toBeHidden()
   await expect(demo).toHaveAttribute('data-scene', 'overwhelmed')
   await hit('#sound')
   await expect(page.locator('#sound')).toHaveAttribute('aria-label', 'Unmute demo')
   await hit('#sound')
   await hit('#play')
   await expect(demo).toHaveClass(/paused/)
+  await expect(shortcuts).toBeHidden()
   await hit('#play')
   await expect(page.locator('.keystrokes.visible')).toContainText('/sweep', { timeout: 16000 })
   await expect(demo).toHaveAttribute('data-scene', 'relief', { timeout: 10000 })
   await expect(page.locator('#thought')).toBeInViewport()
   await expect(demo).toHaveAttribute('data-scene', 'handoff', { timeout: 20000 })
+  if (hasTouch) await expect(shortcuts).toBeVisible()
   expect((await demo.getAttribute('data-visited'))?.trim().split(' ')).toEqual([
     'entrance', 'scrolling', 'dazed', 'overwhelmed', 'settle', 'thinking', 'sweep', 'folded', 'rise', 'surprise',
     'relief', 'descend', 'question', 'waiting', 'reply', 'handoff',
@@ -75,6 +80,7 @@ test('full playback, handoff, scare, four punches, graffiti, install and replay'
   await expect(demo).toHaveAttribute('data-scene', 'success')
   await expect(page.locator('.install + .companion #mascot')).toBeInViewport()
   await hit('#replay')
+  await expect(shortcuts).toBeHidden()
   await expect(page.locator('figcaption #mascot')).toBeVisible()
   await expect(page.locator('#graffiti')).toBeHidden()
 })

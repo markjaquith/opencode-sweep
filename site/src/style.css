@@ -242,7 +242,7 @@ footer span { margin-right: auto }
   :root { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
   .bar { height: 46px; padding: 0 4px 0 14px }
   .bar button { width: 44px; height: 44px }
-  .paused:not(.preview) .shortcuts { display: flex; gap: 8px; margin-top: 10px }
+  .finished .shortcuts { display: flex; gap: 8px; margin-top: 10px }
   .shortcuts button { flex: 1; min-height: 44px; background: #36334c; color: #dac1ff; border: 1px solid #73628f; border-radius: 7px; font: 650 14px var(--mono) }
   .shortcuts button:active { color: var(--ink); background: var(--yellow) }
   #command-line { font-size: 16px; line-height: 24px }
@@ -318,9 +318,9 @@ footer span { margin-right: auto }
   #mascot { width: 60px }
   .prompt { padding-block: 6px }
   .try-it { top: 6px }
-  .paused:not(.preview) .screen { display: grid; grid-template-columns: 1fr auto; column-gap: 8px }
+  .finished .screen { display: grid; grid-template-columns: 1fr auto; column-gap: 8px }
   .try-it svg { width: 135px; left: 12em }
-  .paused:not(.preview) .shortcuts { margin: 0 }
+  .finished .shortcuts { margin: 0 }
   .shortcuts button { padding: 0 10px; flex: auto }
   #thought { padding-block: 6px }
 }
