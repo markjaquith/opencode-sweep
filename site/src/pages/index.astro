@@ -48,7 +48,7 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
     </header>
     <main>
       <section>
-        <div class="tag">OpenCode plugin</div>
+        <div class="tag">Conversation folding</div>
         <h1>Clear your convo.<br/><em>Keep your context.</em></h1>
         <p>Type <code>/sweep</code> to fold a long OpenCode conversation into one clickable card. Nothing gets deleted or compacted.</p>
         <div class="install">
@@ -57,13 +57,17 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>
             </svg>
+            <svg class="check" width="24" height="24" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <path d="M1 5h2v1h1v1h1V6h1V5h1V4h1V3h1V2h2v3h-1v1H9v1H8v1H7v1H6v1H4V9H3V8H2V7H1z"/>
+            </svg>
           </button>
           <output></output>
         </div>
       </section>
       <Demo />
     </main>
-    <aside aria-label="Command reference">
+    <aside aria-labelledby="usage">
+      <h2 id="usage">Usage</h2>
       <div><code>/sweep</code><p>Fold the conversation. New messages appear below the card.</p></div>
       <div><code>/sweep</code> again<p>Fold new messages into the same card. If everything’s already folded, it opens.</p></div>
       <div><code>/unsweep</code><p>Bring it all back, even after new messages. Clicking the card works too.</p></div>
@@ -74,21 +78,33 @@ const alt = 'Sweep for OpenCode: Clear your convo. Keep your context. A smiling 
       <a href={`${repo}/blob/main/LICENSE`}>MIT license</a>
     </footer>
     <script>
+      import { copyChime } from '../sound'
       const command = document.querySelector('#command')!
       const feedback = document.querySelector('output')!
+      const copy = document.querySelector('#copy')!
       let timer: number
-      document.querySelector('#copy')!.addEventListener('click', async () => {
+      copy.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(command.textContent!)
-          feedback.textContent = 'Copied!'
         } catch {
           window.getSelection()?.selectAllChildren(command)
-          feedback.textContent = matchMedia('(pointer: coarse)').matches
-            ? 'Press and hold to copy' : 'Selected — copy with ⌘C or Ctrl+C'
+          confirmCopy(matchMedia('(pointer: coarse)').matches
+            ? 'Press and hold to copy' : 'Selected — copy with ⌘C or Ctrl+C', false)
+          return
         }
-        clearTimeout(timer)
-        timer = window.setTimeout(() => feedback.textContent = '', 2500)
+        confirmCopy('Copied!', true)
+        copy.dispatchEvent(new Event('copied'))
+        copyChime()
       })
+      function confirmCopy(message: string, success: boolean) {
+        copy.classList.toggle('copied', success)
+        feedback.textContent = message
+        clearTimeout(timer)
+        timer = window.setTimeout(() => {
+          feedback.textContent = ''
+          copy.classList.remove('copied')
+        }, 2500)
+      }
     </script>
   </body>
 </html>

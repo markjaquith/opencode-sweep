@@ -34,6 +34,22 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
   const ready = () => home.closest('.finished') && editor.hidden
   logo.after(note)
 
+  const face = home.querySelector<SVGSVGElement>('.face')!
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  const idle = () => ready() && activity === 'idle' && !caption.classList.contains('deadpan')
+
+  document.querySelector('#copy')!.addEventListener('copied', () => {
+    if (!motion.matches || !caption.classList.contains('finished') || !idle()) return
+    face.querySelector('.glance')!.animate([{ opacity: 1 }, { opacity: 1 }], 230)
+    face.animate([
+      { translate: '0 0', scale: '1' },
+      { translate: '0 3px', scale: '1.06 .9', offset: .18 },
+      { translate: '0 -19px', scale: '.97 1.04', offset: .48 },
+      { translate: '0 2px', scale: '1.05 .95', offset: .82 },
+      { translate: '0 0', scale: '1' },
+    ], { delay: 160, duration: 480, easing: 'ease-in-out' })
+  })
+
   function moveToInstall(instant = false) {
     if (caption.parentElement !== initialHome) return
     const from = caption.getBoundingClientRect()

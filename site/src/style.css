@@ -38,21 +38,30 @@ p code, .bubble code, #alarm code { color: var(--purple) }
 .install code:before { content: '$ '; color: var(--purple) }
 #copy { border-left: 2px solid; border-radius: 0 8px 8px 0; background: var(--yellow); width: 3.4em; height: 3.4em; display: grid; place-items: center }
 #copy:hover { background: #ffe992 }
+#copy .check, #copy.copied svg:first-child { display: none }
+#copy.copied .check { display: block }
 output { position: absolute; right: 0; top: calc(100% + 12px); font-weight: 700 }
 figure { margin: 0; position: relative; min-width: 0 }
 figure:before { content: ''; position: absolute; inset: -6% -5% 10% -5%; z-index: -1; background: radial-gradient(#b6a4da 1.3px, transparent 1.5px) 0 0/12px 12px; mask-image: linear-gradient(135deg,transparent 30%,black 50%) }
 .terminal { background: #1e1e2e; color: #cdd6f4; border-radius: 15px; border: 3px solid var(--ink); overflow: hidden; box-shadow: 8px 9px #b69aff, 8px 9px 0 3px var(--ink); font: 450 clamp(12px, 1.07vw, 14px)/1.55 var(--mono) }
 .terminal { position: relative }
 .preview figcaption { visibility: hidden }
-.entering #thought { visibility: hidden }
+.entering #thought, #thought:empty { visibility: hidden }
 .preview :is(.bar, .screen) { opacity: .32 }
 #start-demo:not([hidden]) { position: absolute; inset: 0; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 20px; color: var(--ink); width: 100%; backdrop-filter: blur(1px) }
 #start-demo > svg { width: 92px; transform: rotate(-8deg) }
 #start-demo span { display: flex; align-items: center; gap: 10px; padding: 13px 24px; background: var(--yellow); border: 3px solid; border-radius: 12px; box-shadow: 4px 4px var(--ink); font: 700 22px 'Space Grotesk Variable', sans-serif; letter-spacing: -.04em }
 #start-demo:hover span { background: #ffe992; translate: 0 -2px }
 #start-demo:focus-visible span { outline: 3px solid white; outline-offset: 5px }
-#start-demo:active span { translate: 3px 3px; box-shadow: 1px 1px var(--ink) }
+.install:has(#copy:active), #start-demo:active span, dialog #chill:active { translate: 3px 3px; box-shadow: 1px 1px var(--ink) }
 @media (prefers-reduced-motion: no-preference) {
+  .install, #start-demo span, #chill { transition: translate .16s ease-out, box-shadow .16s ease-out }
+  .install:has(#copy:active), #start-demo:active span, #chill:active { transition-duration: .04s }
+  #copy.copied .check { animation: check-pop .3s ease-out }
+  @keyframes check-pop {
+    from { transform: scale(.5) rotate(-12deg) }
+    60% { transform: scale(1.18) rotate(4deg) }
+  }
   #start-demo span { animation: play-pulse 3.2s ease-in-out infinite }
   #start-demo:is(:hover, :focus-visible) span { animation-play-state: paused }
   @keyframes play-pulse {
@@ -115,6 +124,8 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
   }
 }
 .face { display: block; width: 100%; transform: rotate(-6deg) }
+.blink, .glance { opacity: 0; pointer-events: none }
+#mascot:is(.looking, .dodging) .glance, .deadpan .glance { display: none }
 .dizzy { animation: wobble .55s steps(3) infinite alternate }
 @keyframes wobble { to { transform: translateY(1.5px) } }
 .paused .dizzy, .paused .cursor { animation-play-state: paused }
@@ -129,7 +140,7 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .try-it { display: none; position: absolute; top: 12px; left: 14px; color: var(--yellow) }
 .finished:not(.tried) .try-it { display: block }
 #command-line:focus + .try-it .cursor { visibility: hidden }
-.try-it svg { position: absolute; width: 210px; left: 1em; bottom: .65em }
+.try-it svg { position: absolute; width: 210px; left: 1em; bottom: calc(100% + 4px) }
 @media (prefers-reduced-motion: no-preference) {
   .try-it svg { animation: point-to-prompt 1.5s ease-in-out infinite }
   @keyframes point-to-prompt {
@@ -198,6 +209,12 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 .away #mascot, .away #thought { visibility: hidden }
 @media (prefers-reduced-motion: no-preference) {
   #start-demo > svg, .finished #mascot:not(.dodging) .face { animation: breathe 3.8s ease-in-out infinite alternate }
+  .preview .blink, .finished .companion:not(.deadpan) #mascot:not(.looking, .dodging) .blink,
+  .install + .companion:not(.deadpan) #mascot:not(.looking, .dodging) .blink { animation: blink-eyes 20s steps(1) infinite }
+  @keyframes blink-eyes {
+    0%, 19.6%, 46.6%, 48%, 67.6%, 94.6% { opacity: 0 }
+    19%, 46%, 47.4%, 67%, 94% { opacity: 1 }
+  }
   @keyframes breathe {
     from { transform: translate(-2px, 3px) rotate(-4deg) scale(.98); opacity: .94 }
     to { transform: translate(3px, -5px) rotate(6deg) scale(1.04) }
@@ -214,7 +231,9 @@ dialog { border: none; width: min(92vw, 460px); padding: 24px }
 #editor.smiling .grumpy,
 #editor:not(.smiling) .grin, #editor:not(.talking) .bubble { display: none }
 #editor.erasing .tool { top: -24px; left: 52% }
-aside { display: grid; grid-template-columns: repeat(3,1fr); gap: 6%; border-top: 2px solid; padding: 44px 0; font-size: 19px; font-weight: 700 }
+aside { display: grid; grid-template-columns: repeat(3,1fr); gap: 34px 6%; padding-bottom: 44px; font-size: 19px; font-weight: 700 }
+#usage { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; margin: 0; font: 750 14px var(--mono); letter-spacing: .08em; text-transform: uppercase }
+#usage::before, #usage::after { content: ''; flex: 1; height: 2px; background: currentColor }
 aside code { background: #e8defe; padding: 3px 6px; border-radius: 4px }
 aside p { font-size: 17px; font-weight: 450; margin-bottom: 0 }
 footer { padding: 24px 0 36px; gap: 22px; border-top: 1px solid #201d2733; font-size: 14px; flex-wrap: wrap }
@@ -235,6 +254,7 @@ footer span { margin-right: auto }
   #copy { min-width: 44px; min-height: 44px }
 }
 @media (max-width: 900px) {
+  .tag { display: none }
   body { max-width: 610px }
   main, aside { grid-template-columns: 100%; gap: 42px }
   main { padding: 20px 0 42px }

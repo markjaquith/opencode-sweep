@@ -110,6 +110,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     <button id="start-demo">
       <svg viewBox="0 0 36 32" aria-hidden="true" shape-rendering="geometricPrecision">
         <use href="#headphones"/><use href="#smile"/>
+        <use class="blink" href="#closed-eyes"/>
       </svg>
       <span><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>Play demo</span>
     </button>
@@ -416,15 +417,15 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     play.setAttribute('aria-label', 'Pause demo')
     if (chapter) {
       render(true, silent)
-      if (chapter === 'overwhelmed') frameDemo()
+      if (chapter === 'scrolling') frameDemo()
       if (chapter === 'handoff') return pause()
     }
     last = performance.now()
     frame = requestAnimationFrame(tick)
   }
 
-  play.onclick = () => running ? pause() : start(time >= story.times.handoff ? 'overwhelmed' : undefined)
-  get('#replay').onclick = () => start('overwhelmed')
+  play.onclick = () => running ? pause() : start(time >= story.times.handoff ? 'scrolling' : undefined)
+  get('#replay').onclick = () => start('scrolling')
   setupSound(get('#sound'))
   history.onwheel = history.ontouchmove = history.onkeydown = () => { if (running) pause() }
   function command(sweep: boolean, instant = false) {
@@ -573,7 +574,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     demo.classList.remove('entering')
     dismissPreview()
     play.focus({ preventScroll: true })
-    start('overwhelmed')
+    start('scrolling')
   }
   if (reduced) {
     dismissPreview()
@@ -619,7 +620,7 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
     }
     group('Playback', {
       'Play overlay': () => {
-        seek('overwhelmed', true)
+        seek('scrolling', true)
         pause()
         demo.classList.add('preview')
         demo.dataset.scene = 'preview'
@@ -627,6 +628,8 @@ const summaries = Array.from({ length: followups.length * 2 + 1 }, (_, count) =>
         get('#start-demo').hidden = false
         get('.bar').inert = get('.screen').inert = true
       },
+      'Start scrolling': () => seek('scrolling'),
+      'Dazed': () => seek('dazed'),
       'Opening line': () => seek('overwhelmed'),
       'Hmm…': () => seek('thinking'),
       'Type /sweep': () => seek('sweep', true),

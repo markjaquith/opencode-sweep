@@ -16,7 +16,9 @@ function timeline(sent: number[]) {
   const fold = sent[0]
   const done = sent.at(-1)!
   return {
-    overwhelmed: 0,
+    scrolling: 0,
+    dazed: 1050,
+    overwhelmed: 1550,
     settle: scrollDuration - 260,
     thinking,
     sweep: firstKey,
@@ -44,6 +46,8 @@ const relieved = { position: 'below', face: 'happy', line: lines.relieved } as c
 const interactive = { position: 'below', face: 'happy', action: 'interactive' } as const
 
 export const scenes = {
+  scrolling: { position: 'history', face: 'happy', action: 'scroll', line: '' },
+  dazed: { ...dizzy, position: 'history', action: 'scroll', line: '' },
   overwhelmed: { ...dizzy, position: 'history', action: 'scroll', line: lines.overwhelmed },
   settle: { ...dizzy, action: 'move', line: lines.overwhelmed },
   thinking: { ...dizzy, action: 'speak', line: lines.thinking },
@@ -70,7 +74,7 @@ export type Transcript = 'open' | 'partial' | 'closed'
 export function createStory(sent: number[]) {
   const times = timeline(sent)
   const chapters = (Object.keys(times) as Chapter[]).reverse()
-  let scene: Scene = 'overwhelmed'
+  let scene: Scene = 'scrolling'
   let transcript: Transcript = 'open'
   let messageCount = 0
   const messages = sent.slice(1).flatMap(at => [at, at + replyDelay])

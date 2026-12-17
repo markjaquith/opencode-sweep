@@ -54,6 +54,15 @@ export function chirp({ pitch, bend, duration, gain }: Note) {
   })
 }
 
+export function copyChime() {
+  if (context?.state !== 'running') return
+  function bell(t: number, hz: number) {
+    if (t < 0) return 0
+    return .085 * Math.sin(2 * Math.PI * hz * t) * Math.min(1, t / .006) * Math.exp(-19 * t)
+  }
+  playSound(.4, t => bell(t, 659) + bell(t - .09, 988))
+}
+
 let hit = 0
 export function punch() {
   const pitch = [82, 76, 88][hit++ % 3]

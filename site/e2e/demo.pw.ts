@@ -38,7 +38,7 @@ test('full playback, handoff, scare, four punches, graffiti, install and replay'
   await expect(page.locator('#thought')).toBeInViewport()
   await expect(demo).toHaveAttribute('data-scene', 'handoff', { timeout: 20000 })
   expect((await demo.getAttribute('data-visited'))?.trim().split(' ')).toEqual([
-    'entrance', 'overwhelmed', 'settle', 'thinking', 'sweep', 'folded', 'rise', 'surprise',
+    'entrance', 'scrolling', 'dazed', 'overwhelmed', 'settle', 'thinking', 'sweep', 'folded', 'rise', 'surprise',
     'relief', 'descend', 'question', 'waiting', 'reply', 'handoff',
   ])
   if (hasTouch) await expect(page.locator('#command-line')).not.toBeFocused()
