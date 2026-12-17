@@ -27,6 +27,7 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     home.classList.toggle('looking', next === 'looking')
     home.classList.toggle('dodging', next === 'dodging')
     const away = !['idle', 'looking', 'dodging'].includes(next)
+    if (away) home.classList.remove('gloved')
     caption.classList.toggle('away', away)
     editor.hidden = !away
     editor.className = next === 'smiling' ? 'talking smiling' : next === 'returning' ? 'smiling' : next
@@ -68,6 +69,7 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     const interrupted = !editor.hidden || activity === 'dodging'
     cancelAnimationFrame(frame)
     pokes = []
+    home.classList.remove('gloved')
     act('idle')
     bullies = false
     eyes.removeAttribute('transform')
@@ -78,7 +80,18 @@ export function setupMascot(reduced: boolean, speech: ReturnType<typeof setupSpe
     if (interrupted && resume) speech.resume()
   }
   desktop.addEventListener('change', () => reset())
-  home.onpointerleave = relax
+  function positionGlove(event: PointerEvent) {
+    if (!ready() || event.pointerType !== 'mouse') return
+    const box = home.getBoundingClientRect()
+    home.style.setProperty('--glove-x', `${event.clientX - box.left}px`)
+    home.style.setProperty('--glove-y', `${event.clientY - box.top}px`)
+    home.classList.add('gloved')
+  }
+  home.onpointerenter = home.onpointermove = home.onpointerdown = positionGlove
+  home.onpointerleave = home.onpointercancel = () => {
+    home.classList.remove('gloved')
+    relax()
+  }
   home.onblur = relax
   document.addEventListener('pointermove', event => {
     if (!ready() || activity === 'dodging' || event.pointerType !== 'mouse') return

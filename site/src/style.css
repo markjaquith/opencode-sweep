@@ -99,11 +99,19 @@ figcaption { margin: 36px 0 0 4%; gap: 24px; min-height: 90px }
 .install + .companion .bubble { max-width: 310px }
 #mascot { flex: none; width: 90px; cursor: var(--arrow); user-select: none }
 @media (min-width: 901px) {
-  .finished #mascot { position: relative; cursor: url('/boxing-glove.svg') 12 16, pointer }
+  .finished #mascot { position: relative; cursor: pointer }
   /* Keep the cursor on the button as the face changes and dodges underneath it. */
   .finished #mascot .face { pointer-events: none }
   .finished #mascot::before { content: ''; position: absolute; inset: -15% }
   .finished #mascot.dodging::before { inset: -15% -15% -39% -73% }
+  /* Paint the glove in the page so the browser can't swap it out on mouse-down. */
+  .finished #mascot.gloved { cursor: none; z-index: 2 }
+  .finished #mascot.gloved::after {
+    content: ''; position: absolute; pointer-events: none;
+    left: -12px; top: -16px; width: 56px; height: 56px;
+    background: url('/boxing-glove.svg') center / contain no-repeat;
+    transform: translate(var(--glove-x), var(--glove-y));
+  }
 }
 .face { display: block; width: 100%; transform: rotate(-6deg) }
 .dizzy { animation: wobble .55s steps(3) infinite alternate }
