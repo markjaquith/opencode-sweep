@@ -9,18 +9,27 @@ async function exercise() {
   const get = selector => document.querySelector(selector)
   const click = selector => get(selector).click()
   async function until(selector, ms = 20000) {
-    const end = performance.now() + ms
-    while (!get(selector)) {
-      if (performance.now() > end) throw Error(`Timed out: ${selector}, scene=${get('figure').dataset.scene}, activity=${get('.companion').dataset.activity}, visibility=${document.visibilityState}`)
-      await new Promise(resolve => setTimeout(resolve, 50))
-    }
+    // Reduced motion can make the writing phase last a single frame.
+    if (!get(selector)) await new Promise((resolve, reject) => {
+      const observer = new MutationObserver(() => {
+        if (!get(selector)) return
+        clearTimeout(timer)
+        observer.disconnect()
+        resolve()
+      })
+      const timer = setTimeout(() => {
+        observer.disconnect()
+        reject(Error(`Timed out: ${selector}, scene=${get('figure').dataset.scene}, activity=${get('.companion').dataset.activity}`))
+      }, ms)
+      observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-scene', 'class', 'open'] })
+    })
     if (document.documentElement.scrollWidth > innerWidth + 1) throw Error(`Overflow at ${selector}`)
     void fetch('/progress', { method: 'POST', body: selector })
   }
   const report = result => fetch('/result', { method: 'POST', body: JSON.stringify({ result, ua: navigator.userAgent }) })
   window.onerror = message => report(String(message))
   try {
-    click('#start-demo')
+    click(get('#start-demo').hidden ? '#play' : '#start-demo')
     await until('.keystrokes.visible', 60000)
     await until('figure[data-scene="relief"]', 40000)
     await until('figure[data-scene="handoff"]', 60000)
