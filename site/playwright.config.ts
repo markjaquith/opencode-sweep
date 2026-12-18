@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 75000,
   workers: 2,
   use: { baseURL, screenshot: 'only-on-failure', actionTimeout: 5000 },
-  webServer: { command: 'astro preview --ignore-lock --host 127.0.0.1 --port 4343', url: baseURL },
+  webServer: { command: 'bun run --bun astro preview --ignore-lock --host 127.0.0.1 --port 4343', url: baseURL },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
     { name: 'firefox', use: devices['Desktop Firefox'] },

@@ -14,14 +14,14 @@ jobs:
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-      - run: npm ci
-      - run: npm run build
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - name: macOS Safari
-        run: node e2e/safari.mjs
+        run: bun e2e/safari.mjs
       - name: iPhone Simulator Safari
         if: success() || failure()
         run: |
@@ -29,7 +29,7 @@ jobs:
           device=$(xcrun simctl list devices available -j | jq -er '[.devices[][] | select(.name | startswith("iPhone 17"))] | first.udid')
           xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log"
           xcrun simctl launch "$device" com.apple.mobilesafari
-          node e2e/safari.mjs "$device"
+          bun e2e/safari.mjs "$device"
       - if: failure()
         run: xcrun simctl io booted screenshot safari.png
       - uses: actions/upload-artifact@v4

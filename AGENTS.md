@@ -1,3 +1,10 @@
+# Development
+
+Use Bun for both the plugin and the website. Run `bun install --frozen-lockfile`
+separately in the repo root and `site/`. Keep their `bun.lock` files separate.
+Run `bun run check`, `bun test`, and `bun pm pack --dry-run` at the root.
+Run `bun run build` or `bun run test:e2e` in `site/`.
+
 # Releases
 
 Use Conventional Commits for commit subjects and PR titles. On `main`,

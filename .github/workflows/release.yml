@@ -37,4 +37,4 @@ jobs:
       - name: Publish to npm and GitHub
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes semantic-release@26.0.2 --branches main
+        run: bunx semantic-release@26.0.2 --branches main

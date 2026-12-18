@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:e2e": "npm run build && playwright test",
-    "build": "astro build",
-    "dev": "astro dev"
+    "test:e2e": "bun run build && bunx playwright test",
+    "build": "bun run --bun astro build",
+    "dev": "bun run --bun astro dev"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.2.0",
