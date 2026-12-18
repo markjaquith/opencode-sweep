@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname } from 'node:path'
+import { silenceAudio } from './silence.mjs'
 
 async function exercise() {
   const get = selector => document.querySelector(selector)
@@ -76,7 +77,7 @@ const server = createServer(async (req, res) => {
     console.log('Opened by', req.headers['user-agent'])
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.end(readFileSync('dist/index.html', 'utf8').replace('</body>',
-      `<script>window.addEventListener('load', ${exercise})</script></body>`))
+      `<script>(${silenceAudio})(); window.addEventListener('load', ${exercise})</script></body>`))
   } else if (/^\/(?:_astro\/)?[\w.-]+$/.test(req.url) && types[extname(req.url)]) {
     res.setHeader('Content-Type', types[extname(req.url)])
     res.end(readFileSync(`dist${req.url}`))

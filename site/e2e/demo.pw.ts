@@ -1,4 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
+import { silenceAudio } from './silence.mjs'
+
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(silenceAudio)
+})
 
 async function send(page: Page, text: string) {
   const input = page.locator('#command-line')
