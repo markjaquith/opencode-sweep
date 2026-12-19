@@ -222,8 +222,16 @@ test('full playback, handoff, scare, dodge, three spaced hits, graffiti, install
   }
   await expect(editor).toBeHidden()
   await expect(page.locator('#graffiti')).toBeVisible()
-  for (let i = 0; i < 4; i++) await hit('#bristol')
-  await expect(page.locator('#thought')).toHaveText('This is fine.')
+  const thought = page.locator('#thought')
+  for (let round = 0; round < 2; round++) {
+    await expect(thought).not.toHaveText('This is fine.')
+    await hit('#bristol')
+    await hit('#bristol')
+    await page.waitForTimeout(1600)
+    await expect(thought).not.toHaveText('This is fine.')
+    await hit('#bristol')
+    await expect(thought).toHaveText('This is fine.')
+  }
   if (hasTouch) await hit('.shortcuts button:first-child')
   else await send(page, '/sweep')
   await expect(demo).toHaveAttribute('data-scene', 'tucked')

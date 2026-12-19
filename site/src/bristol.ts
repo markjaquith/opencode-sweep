@@ -76,7 +76,6 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
   }
 
   let landed = 0
-  let repeatPokes: number[] = []
   let hasDodged = false
   let frame = 0
   let reactionTimer: number
@@ -101,7 +100,6 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
     home.classList.remove('hit')
     hasDodged = false
     landed = 0
-    repeatPokes = []
     home.classList.remove('gloved')
     act('idle')
     bullies = false
@@ -190,22 +188,13 @@ export function setupBristol(reduced: boolean, speech: ReturnType<typeof setupSp
       }, delay)
       impacts.add(id)
     } else impact(side)
-    // Give the last hit time to register before flying away.
-    if (bullies) {
-      // Only the follow-up “This is fine” reaction needs rapid hits.
-      const now = performance.now()
-      repeatPokes = repeatPokes.filter(t => now - t < 1500)
-      repeatPokes.push(now)
-      prankPending = repeatPokes.length >= 4
-    } else {
-      prankPending = landed === 3
-    }
+    // Let the third hit finish before either reaction starts.
+    prankPending = landed === 3
     reactionTimer = window.setTimeout(() => {
       home.classList.remove('hit')
       if (!prankPending) return
       prankPending = false
       landed = 0
-      repeatPokes = []
       if (bullies) reactions.onRepeatPokes()
       else void prank()
     }, delay + 190)
